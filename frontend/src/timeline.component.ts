@@ -1,0 +1,18 @@
+import {Component,Input,Output,EventEmitter,OnChanges} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {TranslatePipe,dateFormat} from './i18n';
+export interface TimelineRun{id:string;workflowId:string;status:string;createdAt:string;}
+@Component({selector:'hulotask-execution-timeline',standalone:true,imports:[CommonModule,FormsModule,TranslatePipe],template:`
+<section class="panel execution-timeline"><div class="panel-header"><div><h2>{{'tl.title'|t}}</h2><p>{{'tl.count'|t:{count: runs.length} }} · {{from|date:df()}} — {{to|date:df()}}</p></div><label>{{'tl.period'|t}}<select [attr.aria-label]="'tl.periodLabel'|t" [ngModel]="range" (ngModelChange)="rangeChange.emit($event)"><option value="1h">{{'tl.1h'|t}}</option><option value="6h">{{'tl.6h'|t}}</option><option value="12h">{{'tl.12h'|t}}</option><option value="24h">{{'tl.24h'|t}}</option><option value="1d">{{'tl.1d'|t}}</option><option value="7d">{{'tl.7d'|t}}</option><option value="1m">{{'tl.1m'|t}}</option></select></label></div>
+<div class="timeline-legend"><span><i class="run-dot success"></i>{{'tl.success'|t}}</span><span><i class="run-dot running"></i>{{'tl.running'|t}}</span><span><i class="run-dot failed"></i>{{'tl.failed'|t}}</span><span><i class="run-dot cancelled"></i>{{'tl.cancelled'|t}}</span>@if(loading){<span>{{'tl.loading'|t}}</span>}</div>
+<div class="timeline-scroll"><div class="time-axis"><span>{{'wf.col.workflow'|t}}</span><div>@for(tick of ticks;track tick){<time>{{tick|date:df()}}</time>}</div></div>@for(row of rows;track row.id){<div class="timeline-row"><strong>{{row.id}}<small>{{'tl.count'|t:{count: row.dots.length} }}</small></strong><div class="timeline-track" [style.height.px]="row.height">@for(dot of row.dots;track dot.run.id){<button class="run-dot" [class]="'run-dot '+color(dot.run.status)" [style.left.%]="dot.x" [style.top.px]="dot.y" [attr.aria-label]="dot.run.workflowId+' '+(('status.'+dot.run.status)|t)+' '+dot.run.createdAt" [title]="(('status.'+dot.run.status)|t)+' · '+(dot.run.createdAt|date:full())+' · '+dot.run.id" (click)="inspect.emit(dot.run.id)"></button>}</div></div>}@empty{<p class="empty">{{'tl.none'|t}}</p>}</div></section>
+`})
+export class ExecutionTimeline implements OnChanges {
+ @Input()runs:TimelineRun[]=[];@Input()range='24h';@Input()from='';@Input()to='';@Input()loading=false;
+ @Output()rangeChange=new EventEmitter<string>();@Output()inspect=new EventEmitter<string>();
+ rows:{id:string;height:number;dots:{run:TimelineRun;x:number;y:number}[]}[]=[];ticks:string[]=[];
+ ngOnChanges(){const start=Date.parse(this.from),end=Date.parse(this.to),span=end-start;if(!(span>0))return;this.ticks=Array.from({length:5},(_,i)=>new Date(start+span*i/4).toISOString());const grouped=new Map<string,TimelineRun[]>();this.runs.forEach(run=>{if(!grouped.has(run.workflowId))grouped.set(run.workflowId,[]);grouped.get(run.workflowId)!.push(run);});this.rows=[...grouped].sort(([a],[b])=>a.localeCompare(b)).map(([id,runs])=>{const lanes:number[]=[];const dots=runs.sort((a,b)=>Date.parse(a.createdAt)-Date.parse(b.createdAt)).map(run=>{const x=Math.max(0,Math.min(100,(Date.parse(run.createdAt)-start)/span*100));let lane=lanes.findIndex(previous=>x-previous>3.8);if(lane<0)lane=lanes.length;lanes[lane]=x;return {run,x,y:12+lane*20};});return{id,dots,height:Math.max(48,lanes.length*20+24)};});}
+ df(){return dateFormat('short');} full(){return dateFormat('full');}
+ color(status:string){return status==='SUCCESS'?'success':['RUNNING','QUEUED'].includes(status)?'running':['FAILED','INTERRUPTED'].includes(status)?'failed':'cancelled';}
+}

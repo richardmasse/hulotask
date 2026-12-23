@@ -1,0 +1,22 @@
+id: welcome-pipeline
+description: A shell workflow with parallel branches
+inputs:
+  name: world
+tasks:
+  - id: prepare
+    type: shell
+    command: 'echo "Hello $HULOTASK_INPUT_NAME"'
+    retries: 1
+    timeoutSeconds: 30
+  - id: inspect
+    type: shell
+    dependsOn: [prepare]
+    command: 'uname -a'
+  - id: report
+    type: shell
+    dependsOn: [prepare]
+    command: 'echo "Generating report"; sleep 2; echo "Report ready"'
+  - id: complete
+    type: shell
+    dependsOn: [inspect, report]
+    command: 'echo "Pipeline complete"'

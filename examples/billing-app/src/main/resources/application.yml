@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: billing            # also the default worker group
+server:
+  port: ${SERVER_PORT:8090}
+
+# Everything needed to connect to the hulotask backend.
+hulotask:
+  agent:
+    url: ${HULOTASK_URL:http://localhost:8082}
+    token: ${HULOTASK_AGENT_TOKEN:local-development-agent-token}
+    max-concurrency: 4
+
+management:
+  endpoint:
+    health:
+      show-details: always

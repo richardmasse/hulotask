@@ -1,0 +1,84 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:file:./data/hulotask;LOCK_TIMEOUT=10000}
+    username: ${DATABASE_USER:sa}
+    password: ${DATABASE_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DATABASE_POOL_SIZE:20}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    locations: classpath:db/migration/{vendor}
+    baseline-on-migrate: true
+    baseline-version: 0
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart: # plugin jars
+      max-file-size: 50MB
+      max-request-size: 51MB
+  mvc:
+    async:
+      request-timeout: -1
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+server:
+  port: ${SERVER_PORT:8082}
+  error:
+    include-message: always
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+hulotask:
+  plugins:
+    # Jars adding task types, and their <type>.properties settings.
+    directory: ${HULOTASK_PLUGINS_DIR:./plugins}
+    # Lets super administrators install and delete jars from the console. A plugin runs inside the server process.
+    upload-enabled: ${HULOTASK_PLUGINS_UPLOAD:false}
+  api-key: ${HULOTASK_API_KEY:local-development-key}
+  admin-password: ${HULOTASK_ADMIN_PASSWORD:local-development-key}
+  # Encrypts the passwords typed in plugin tasks. Changing it makes the stored ones unreadable.
+  secret-key: ${HULOTASK_SECRET_KEY:local-development-secret-key}
+  # Agent tokens (applications using hulotask-job-spring-boot-starter) are managed in the console, Agents page, and stored
+  # hashed in the database. This comma-separated list is only imported once, by the upgrade migration, then ignored.
+  agent-tokens: ${HULOTASK_AGENT_TOKENS:local-development-agent-token}
+  # Concurrent shell/HTTP tasks run by the built-in agent.
+  workers: ${HULOTASK_WORKERS:8}
+  # Root executions running at the same time (subflows are not counted).
+  max-active-executions: ${HULOTASK_MAX_ACTIVE_EXECUTIONS:200}
+  builtin-agent:
+    enabled: ${HULOTASK_BUILTIN_AGENT:true}
+  # Single sign-on with an OpenID Connect provider (Microsoft Entra ID, Google, Keycloak, Okta…). Password sign-in keeps working.
+  oidc:
+    enabled: ${HULOTASK_OIDC_ENABLED:false}
+    # Issuer URL, e.g. https://login.microsoftonline.com/<tenant-id>/v2.0, https://accounts.google.com, https://sso.example.com/realms/acme
+    issuer: ${HULOTASK_OIDC_ISSUER:}
+    client-id: ${HULOTASK_OIDC_CLIENT_ID:}
+    client-secret: ${HULOTASK_OIDC_CLIENT_SECRET:}
+    # Callback registered with the provider: https://<hulotask host>/api/auth/sso/callback. Empty: derived from the request.
+    redirect-uri: ${HULOTASK_OIDC_REDIRECT_URI:}
+    scopes: ${HULOTASK_OIDC_SCOPES:openid profile email}
+    # Text of the sign-in button ("Se connecter avec …").
+    label: ${HULOTASK_OIDC_LABEL:SSO}
+    # Claim giving the Hulotask user name (falls back to email), and the display name.
+    username-claim: ${HULOTASK_OIDC_USERNAME_CLAIM:preferred_username}
+    name-claim: ${HULOTASK_OIDC_NAME_CLAIM:name}
+    # Accounts are created at the first sign-in when the person's roles claim holds one of these comma-separated values
+    # (app roles or group ids); the highest wins. Otherwise default-role applies: NONE lets in only existing accounts.
+    roles-claim: ${HULOTASK_OIDC_ROLES_CLAIM:roles}
+    # admin-values give SUPER_ADMIN; the others give their role on every namespace.
+    admin-values: ${HULOTASK_OIDC_ADMIN_VALUES:}
+    writer-values: ${HULOTASK_OIDC_WRITER_VALUES:}
+    run-values: ${HULOTASK_OIDC_RUN_VALUES:}
+    reader-values: ${HULOTASK_OIDC_READER_VALUES:}
+    default-role: ${HULOTASK_OIDC_DEFAULT_ROLE:NONE}
+    # Comma-separated e-mail domains allowed to sign in (empty: any account the provider accepts).
+    allowed-domains: ${HULOTASK_OIDC_ALLOWED_DOMAINS:}
+    # Console page opened after sign-in; errors are added as ?sso_error=….
+    post-login-url: ${HULOTASK_OIDC_POST_LOGIN_URL:/}

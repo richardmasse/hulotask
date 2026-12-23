@@ -1,0 +1,84 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: hulotask
+      POSTGRES_USER: hulotask
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hulotask"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      SERVER_PORT: 8080
+      DATABASE_URL: jdbc:postgresql://db:5432/hulotask
+      DATABASE_USER: hulotask
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      HULOTASK_API_KEY: ${HULOTASK_API_KEY:?Set HULOTASK_API_KEY in .env}
+      HULOTASK_ADMIN_PASSWORD: ${HULOTASK_ADMIN_PASSWORD:?Set HULOTASK_ADMIN_PASSWORD in .env}
+      # Imported once into the database when upgrading; agent tokens are then managed in the console.
+      HULOTASK_AGENT_TOKENS: ${HULOTASK_AGENT_TOKENS:-}
+      HULOTASK_SECRET_KEY: ${HULOTASK_SECRET_KEY:?Set HULOTASK_SECRET_KEY in .env}
+      HULOTASK_PLUGINS_UPLOAD: ${HULOTASK_PLUGINS_UPLOAD:-false}
+      # Single sign-on (OpenID Connect), see docs/sso.md
+      HULOTASK_OIDC_ENABLED: ${HULOTASK_OIDC_ENABLED:-false}
+      HULOTASK_OIDC_ISSUER: ${HULOTASK_OIDC_ISSUER:-}
+      HULOTASK_OIDC_CLIENT_ID: ${HULOTASK_OIDC_CLIENT_ID:-}
+      HULOTASK_OIDC_CLIENT_SECRET: ${HULOTASK_OIDC_CLIENT_SECRET:-}
+      HULOTASK_OIDC_REDIRECT_URI: ${HULOTASK_OIDC_REDIRECT_URI:-}
+      HULOTASK_OIDC_LABEL: ${HULOTASK_OIDC_LABEL:-SSO}
+      HULOTASK_OIDC_USERNAME_CLAIM: ${HULOTASK_OIDC_USERNAME_CLAIM:-preferred_username}
+      HULOTASK_OIDC_ROLES_CLAIM: ${HULOTASK_OIDC_ROLES_CLAIM:-roles}
+      HULOTASK_OIDC_ADMIN_VALUES: ${HULOTASK_OIDC_ADMIN_VALUES:-}
+      HULOTASK_OIDC_WRITER_VALUES: ${HULOTASK_OIDC_WRITER_VALUES:-}
+      HULOTASK_OIDC_RUN_VALUES: ${HULOTASK_OIDC_RUN_VALUES:-}
+      HULOTASK_OIDC_READER_VALUES: ${HULOTASK_OIDC_READER_VALUES:-}
+      HULOTASK_OIDC_DEFAULT_ROLE: ${HULOTASK_OIDC_DEFAULT_ROLE:-NONE}
+      HULOTASK_OIDC_ALLOWED_DOMAINS: ${HULOTASK_OIDC_ALLOWED_DOMAINS:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # Plugin jars and their <type>.properties settings. Remove ":ro" and set HULOTASK_PLUGINS_UPLOAD to
+      # true to install plugins from the console (the folder must then be writable by user 10001).
+      - ./installed-plugins:/app/plugins:ro
+      # Folders read or written by file transfer tasks (writable by user 10001):
+      # - ./files:/data/files
+      # SSH keys for shell tasks and file transfers:
+      # - ./ssh:/home/hulotask/.ssh:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 2
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:4200:8080"
+    depends_on: [backend]
+  # Example business application publishing @HulotaskJob jobs: docker compose --profile examples up -d
+  billing:
+    profiles: [examples]
+    build:
+      context: .
+      dockerfile: examples/billing-app/Dockerfile
+    environment:
+      HULOTASK_URL: http://backend:8080
+      # Create the token in the console (Agents page) and set HULOTASK_AGENT_TOKEN in .env
+      HULOTASK_AGENT_TOKEN: ${HULOTASK_AGENT_TOKEN:?Create an agent token in the console and set HULOTASK_AGENT_TOKEN in .env}
+    depends_on: [backend]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+volumes:
+  postgres-data:

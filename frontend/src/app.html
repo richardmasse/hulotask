@@ -1,0 +1,368 @@
+<a class="skip-link" href="#main">{{'a11y.skip'|t}}</a>
+<div class="shell">
+ <header class="topbar">
+  <button class="brand" (click)="go('home')" [attr.aria-label]="'nav.home'|t"><svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><mask id="hulotask-eyes-top"><rect width="64" height="64" fill="#fff"/><circle cx="23" cy="31" r="10.5" fill="#000"/><circle cx="41" cy="31" r="10.5" fill="#000"/><path d="M20 14Q32 9 44 14" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" opacity=".35"/></mask><circle cx="32" cy="32" r="26" fill="currentColor" [attr.mask]="'url(#hulotask-eyes-top)'"/><circle cx="24" cy="31.5" r="4.4" fill="currentColor"/><path d="M41 31V24.2M41 31L46.2 33.8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none"/><path d="M26.5 43L31 47.5L39.5 38.5" fill="none" stroke="#FF8A00" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="brand-name">hulotask</span></button>
+
+  @if(me()){
+   <div class="ns-switcher">
+    <button class="ns-button" aria-haspopup="listbox" [attr.aria-expanded]="nsMenu()" (click)="nsMenu.set(!nsMenu())">
+     <span class="ns-swatch" [style.background]="nsColor(namespace())"></span>
+     <span class="ns-button-text"><small>{{'ns.label'|t}}</small><b>{{namespace() || ('ns.all'|t)}}</b></span>
+     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    @if(nsMenu()){
+     <div class="ns-backdrop" (click)="nsMenu.set(false)"></div>
+     <div class="ns-menu" role="listbox" [attr.aria-label]="'ns.choose'|t">
+      <input [attr.aria-label]="'ns.search'|t" [placeholder]="'ns.search'|t" [(ngModel)]="nsQuery">
+      <button role="option" [attr.aria-selected]="!namespace()" [class.active]="!namespace()" (click)="pickNamespace('')">
+       <span class="ns-swatch all"></span><span><b>{{'ns.all'|t}}</b><small>{{'ns.allHint'|t}}</small></span><em>{{workflows().length}}</em>
+      </button>
+      @for(ns of filteredNamespaces();track ns.id){
+       <button role="option" [attr.aria-selected]="ns.id===namespace()" [class.active]="ns.id===namespace()" (click)="pickNamespace(ns.id)">
+        <span class="ns-swatch" [style.background]="nsColor(ns.id)"></span><span><b>{{ns.id}}</b><small>{{ns.description || ('ns.noDescription'|t)}}</small></span><em>{{nsCount(ns.id)}}</em>
+       </button>
+      }
+      @if(platformAdmin()){<button class="ns-manage" (click)="nsMenu.set(false);go('namespaces')">{{'ns.manage'|t}}</button>}
+     </div>
+    }
+   </div>
+   <label class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input #search [attr.aria-label]="'search.label'|t" [placeholder]="'search.placeholder'|t" [(ngModel)]="query" (keydown.enter)="go('workflows')">
+   </label>
+  }@else{<span class="spacer"></span>}
+
+  <div class="topbar-tools">
+   @if(me()){<span class="live" [class.on]="live()"><i></i>{{(live()?'live.on':'live.off')|t}}</span>}
+   <div class="segmented small" role="group" [attr.aria-label]="'lang.label'|t">
+    @for(l of langs;track l.id){<button [class.active]="lang()===l.id" [attr.aria-pressed]="lang()===l.id" (click)="setLang(l.id)" [title]="l.label">{{l.id.toUpperCase()}}</button>}
+   </div>
+   <button class="icon-button" (click)="cycleTheme()" [attr.aria-label]="'theme.'+theme()|t" [title]="'theme.'+theme()|t">
+    @switch(theme()){
+     @case('light'){<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>}
+     @case('dark'){<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>}
+     @default{<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>}
+    }
+   </button>
+   @if(me()){
+    <div class="user-menu">
+     <button class="avatar" (click)="userMenu.set(!userMenu())" [attr.aria-expanded]="userMenu()" [attr.aria-label]="'user.menu'|t:{name: me()?.displayName}">{{initials()}}</button>
+     @if(userMenu()){
+      <div class="ns-backdrop" (click)="userMenu.set(false)"></div>
+      <div class="user-panel"><b>{{me()?.displayName}}</b><small>{{me()?.username}} · {{(platformAdmin()?'role.SUPER_ADMIN':'role.USER')|t}}</small><button (click)="userMenu.set(false);logout()">{{'user.signOut'|t}}</button></div>
+     }
+    </div>
+   }@else{
+    <button class="primary" (click)="loginVisible.set(true)">{{'user.signIn'|t}}</button>
+    <details class="api-connection"><summary>{{'user.apiKey'|t}}</summary><div><input [attr.aria-label]="'user.apiKey'|t" type="password" [placeholder]="'user.apiKeyHint'|t" [(ngModel)]="key"><button class="primary" (click)="connect()">{{'user.connect'|t}}</button></div></details>
+   }
+  </div>
+ </header>
+
+ <div class="layout">
+  @if(me()){
+   <nav class="sidenav" [attr.aria-label]="'nav.label'|t">
+    <button [class.active]="view()==='home'" (click)="go('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>{{'nav.home'|t}}</button>
+    <button [class.active]="view()==='workflows'||view()==='workflow'" (click)="go('workflows')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/></svg>{{'nav.workflows'|t}}<i>{{nsWorkflows().length}}</i></button>
+    <button [class.active]="view()==='executions'" (click)="go('executions')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>{{'nav.executions'|t}}@if(activeCount()){<i class="busy">{{activeCount()}}</i>}</button>
+    <button [class.active]="view()==='schedules'" (click)="go('schedules')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{'nav.schedules'|t}}<i>{{shownSchedules().length}}</i></button>
+    <p class="nav-label">{{'nav.platform'|t}}</p>
+    <button [class.active]="view()==='agents'" (click)="openAgents()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>{{'nav.agents'|t}}<i>{{jobNames().length}}</i></button>
+    @if(platformAdmin()){
+     <button [class.active]="view()==='namespaces'" (click)="go('namespaces')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>{{'nav.namespaces'|t}}<i>{{namespaces().length}}</i></button>
+     <button [class.active]="view()==='plugins'" (click)="openPlugins()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>{{'nav.plugins'|t}}</button>
+     <button [class.active]="view()==='users'" (click)="openUsers()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.4-4.7-3.5-5.6"/></svg>{{'nav.users'|t}}</button>
+    }
+    <button [class.active]="view()==='help'" (click)="go('help')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>{{'nav.help'|t}}</button>
+    <small class="version">Hulotask</small>
+   </nav>
+  }
+
+  <main id="main" class="main" [class.wide]="view()==='workflow'">
+   @if(error()){<div class="notice error" role="alert"><span>{{error()}}</span><button (click)="error.set('')" [attr.aria-label]="'common.dismiss'|t">×</button></div>}
+   @if(message()){<div class="notice" role="status"><span>{{message()}}</span><button (click)="message.set('')" [attr.aria-label]="'common.dismiss'|t">×</button></div>}
+
+   @if(!me()){
+    <section class="welcome">
+     <svg class="brand-logo big" viewBox="0 0 64 64" aria-hidden="true"><mask id="hulotask-eyes-welcome"><rect width="64" height="64" fill="#fff"/><circle cx="23" cy="31" r="10.5" fill="#000"/><circle cx="41" cy="31" r="10.5" fill="#000"/><path d="M20 14Q32 9 44 14" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" opacity=".35"/></mask><circle cx="32" cy="32" r="26" fill="currentColor" [attr.mask]="'url(#hulotask-eyes-welcome)'"/><circle cx="24" cy="31.5" r="4.4" fill="currentColor"/><path d="M41 31V24.2M41 31L46.2 33.8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none"/><path d="M26.5 43L31 47.5L39.5 38.5" fill="none" stroke="#FF8A00" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     <h1>{{'welcome.title'|t}}</h1>
+     <p>{{'welcome.text'|t}}</p>
+     <div class="welcome-actions">@if(sso().sso){<button class="primary" (click)="ssoLogin()">{{'user.ssoSignIn'|t:{name: sso().ssoLabel} }}</button><button class="ghost" (click)="loginVisible.set(true)">{{'user.signInLocal'|t}}</button>}@else{<button class="primary" (click)="loginVisible.set(true)">{{'user.signIn'|t}}</button>}</div>
+    </section>
+   }@else{
+
+   <!-- ============================================================ HOME -->
+   @if(view()==='home'){
+    <div class="page-head">
+     <div>
+      <p class="kicker">@if(namespace()){ {{'ns.label'|t}} <b>{{namespace()}}</b>@if(currentNamespace()?.description){ · {{currentNamespace()?.description}} } }@else{ {{'ns.all'|t}} }</p>
+      <h1>{{'home.hello'|t:{name: firstName()} }} {{attentionCount() ? ('home.attention'|t:{count: attentionCount()}) : ('home.allGood'|t)}}</h1>
+     </div>
+     <div class="actions">
+      <button class="secondary" (click)="go('workflows')">{{'home.runWorkflow'|t}}</button>
+      @if(canCreate()){<button class="primary" (click)="newFlow()">+ {{'wf.new'|t}}</button>}
+     </div>
+    </div>
+    <section class="cards-3" [attr.aria-label]="'home.toHandle'|t">
+     <article class="card">
+      <h2 class="card-title" [class.danger]="recentFailures().length"><i class="dot" [class.danger]="recentFailures().length" [class.success]="!recentFailures().length"></i>{{recentFailures().length ? ('home.failures'|t:{count: recentFailures().length}) : ('home.noFailures'|t)}}</h2>
+      @for(run of recentFailures().slice(0,3);track run.id){<button class="line-link" (click)="inspect(run)"><b>{{flowName(run.workflowId)}}</b><span>{{run.error || ('status.FAILED'|t)}}</span><small>{{run.createdAt|date:df('short')}}</small></button>}
+      @empty{<p class="muted">{{'home.noFailuresText'|t}}</p>}
+      @if(recentFailures().length){<button class="link" (click)="execFilter.set('FAILED');go('executions')">{{'home.seeFailures'|t}} →</button>}
+     </article>
+     <article class="card">
+      <h2 class="card-title accent"><i class="dot accent"></i>{{'home.active'|t:{running: count('RUNNING'), queued: count('QUEUED')} }}</h2>
+      @for(run of activeRuns().slice(0,3);track run.id){<button class="line-link" (click)="inspect(run)"><b>{{flowName(run.workflowId)}}</b><span>{{('status.'+run.status)|t}}</span><small>{{duration(run.startedAt,run.finishedAt)}}</small></button>}
+      @empty{<p class="muted">{{'home.noActive'|t}}</p>}
+      @if(activeRuns().length){<button class="link" (click)="execFilter.set('ACTIVE');go('executions')">{{'home.follow'|t}} →</button>}
+     </article>
+     <article class="card">
+      <h2 class="card-title">{{'home.upcoming'|t}}</h2>
+      @for(flow of upcoming().slice(0,3);track flow.id){<button class="line-link" (click)="edit(flow)"><b>{{flowName(flow.id)}}</b><span>{{flow.nextFire|date:df('short')}}</span></button>}
+      @empty{<p class="muted">{{'home.noUpcoming'|t}}</p>}
+      <button class="link" (click)="go('schedules')">{{'home.seeSchedules'|t}} →</button>
+     </article>
+    </section>
+    <ng-container *ngTemplateOutlet="workflowTable"/>
+   }
+
+   <!-- ============================================================ WORKFLOWS -->
+   @if(view()==='workflows'){
+    <div class="page-head">
+     <div><p class="kicker">{{namespace() || ('ns.all'|t)}}</p><h1>{{'nav.workflows'|t}}</h1><p class="sub">{{'wf.subtitle'|t}}</p></div>
+     <div class="actions">@if(canCreate()){<button class="primary" (click)="newFlow()">+ {{'wf.new'|t}}</button>}</div>
+    </div>
+    <ng-container *ngTemplateOutlet="workflowTable"/>
+   }
+
+   <ng-template #workflowTable>
+    <section class="panel">
+     <div class="panel-header">
+      <h2>{{namespace() ? ('wf.tableTitleNs'|t:{ns: namespace()}) : ('wf.tableTitle'|t)}}</h2>
+      <div class="chips" role="group" [attr.aria-label]="'common.filter'|t">
+       @for(f of wfFilters;track f){<button class="chip" [class.on]="wfFilter()===f" [attr.aria-pressed]="wfFilter()===f" (click)="wfFilter.set(f)">{{('wf.filter.'+f)|t}} <em>{{wfFilterCount(f)}}</em></button>}
+      </div>
+     </div>
+     <div class="table-scroll">
+      <table class="data">
+       <thead><tr><th>{{'wf.col.workflow'|t}}</th><th>{{'wf.col.history'|t}}</th><th>{{'wf.col.schedule'|t}}</th><th>{{'wf.col.state'|t}}</th><th><span class="sr-only">{{'common.actions'|t}}</span></th></tr></thead>
+       <tbody>
+        @for(row of workflowRows();track row.flow.id){
+         <tr>
+          <td><small class="row-id">{{display(row.flow.id)}}</small><button class="row-title" [title]="display(row.flow.id)" (click)="edit(row.flow)">{{row.flow.name || display(row.flow.id)}}</button><small>{{row.flow.description || ('wf.noDescription'|t)}}@if(!namespace()){ · {{row.flow.namespace || 'default'}} }</small></td>
+          <td><div class="history" role="img" [attr.aria-label]="'wf.historyLabel'|t:{failed: row.failed, total: row.history.length}">
+           @for(e of row.empty;track $index){<span class="none"></span>}
+           @for(run of row.history;track run.id){<span [attr.data-status]="run.status" [title]="(('status.'+run.status)|t)+' · '+(run.createdAt|date:df('short'))"></span>}
+          </div></td>
+          <td class="muted">{{scheduleText(row.flow)}}</td>
+          <td><span class="pill" [attr.data-state]="row.state">{{('wf.state.'+row.state)|t}}</span></td>
+          <td class="row-actions">
+           @if(can(row.flow.id,true,'RUN')){<button class="secondary small" [disabled]="busy()" (click)="openLaunch(row.flow)">▷ {{'wf.run'|t}}</button>}
+           <button class="ghost small" (click)="edit(row.flow)">{{'common.open'|t}}</button>
+          </td>
+         </tr>
+        }@empty{
+         <tr><td colspan="5" class="empty"><strong>{{query ? ('wf.noMatch'|t:{query: query}) : ('wf.none'|t)}}</strong><p>{{'wf.noneHint'|t}}</p>@if(canCreate() && !query){<button class="primary" (click)="newFlow()">+ {{'wf.new'|t}}</button>}</td></tr>
+        }
+       </tbody>
+      </table>
+     </div>
+    </section>
+   </ng-template>
+
+   <!-- ============================================================ EXECUTIONS -->
+   @if(view()==='executions'){
+    <div class="page-head"><div><p class="kicker">{{namespace() || ('ns.all'|t)}}</p><h1>{{'nav.executions'|t}}</h1><p class="sub">{{'exec.subtitle'|t}}</p></div></div>
+    <section class="stats">
+     <article><span>{{'exec.stat.active'|t}}</span><strong>{{activeCount()}}</strong></article>
+     <article><span>{{'exec.stat.success'|t}}</span><strong>{{successRate()}}</strong></article>
+     <article><span>{{'exec.stat.failed'|t}}</span><strong [class.danger]="count('FAILED')">{{count('FAILED')}}</strong></article>
+     <article><span>{{'exec.stat.total'|t}}</span><strong>{{nsTimelineRuns().length}}</strong></article>
+    </section>
+    <hulotask-execution-timeline [runs]="timelineView()" [from]="timelineFrom" [to]="timelineTo" [range]="timeRange" [loading]="timelineLoading()" (rangeChange)="changeRange($event)" (inspect)="inspectTimeline($event)"/>
+    <ng-container *ngTemplateOutlet="runTable; context: {runs: filteredExecutions(), filters: true}"/>
+   }
+
+   <ng-template #runTable let-runs="runs" let-filters="filters">
+    <section class="panel">
+     <div class="panel-header">
+      <h2>{{'exec.activity'|t}}</h2>
+      @if(filters){<div class="chips" role="group" [attr.aria-label]="'common.filter'|t">@for(f of execFilters;track f){<button class="chip" [class.on]="execFilter()===f" [attr.aria-pressed]="execFilter()===f" (click)="execFilter.set(f)">{{('exec.filter.'+f)|t}}</button>}</div>}
+     </div>
+     <div class="table-scroll"><table class="data">
+      <thead><tr><th>{{'exec.col.run'|t}}</th><th>{{'exec.col.status'|t}}</th><th>{{'exec.col.trigger'|t}}</th><th>{{'exec.col.started'|t}}</th><th>{{'exec.col.duration'|t}}</th><th><span class="sr-only">{{'common.actions'|t}}</span></th></tr></thead>
+      <tbody>@for(run of runs;track run.id){<tr>
+       <td><small class="row-id">{{display(run.workflowId)}}</small><button class="row-title" (click)="inspect(run)">{{flowName(run.workflowId)}}</button><small>#{{run.id.slice(0,8)}}{{run.parentExecutionId ? ' · '+('exec.subflow'|t) : ''}}</small></td>
+       <td><span class="badge" [attr.data-status]="run.status">{{('status.'+run.status)|t}}</span></td>
+       <td><span class="trigger">{{('trigger.'+run.triggerType)|t}}</span></td>
+       <td class="muted">{{run.createdAt|date:df('short')}}</td>
+       <td class="muted">{{duration(run.startedAt,run.finishedAt)}}</td>
+       <td class="row-actions"><button class="ghost small" (click)="inspect(run)">{{'common.details'|t}} →</button></td>
+      </tr>}@empty{<tr><td colspan="6" class="empty"><strong>{{'exec.none'|t}}</strong><p>{{'exec.noneHint'|t}}</p></td></tr>}</tbody>
+     </table></div>
+    </section>
+   </ng-template>
+
+   <!-- ============================================================ WORKFLOW PAGE -->
+   @if(view()==='workflow'){
+    <nav class="breadcrumb" [attr.aria-label]="'common.breadcrumb'|t">
+     <button class="ns-chip" (click)="pickNamespace(currentFlowNs());go('workflows')"><span class="ns-swatch" [style.background]="nsColor(currentFlowNs())"></span>{{currentFlowNs()}}</button>
+     <span aria-hidden="true">/</span><button class="link" (click)="go('workflows')">{{'nav.workflows'|t}}</button><span aria-hidden="true">/</span><b>{{currentFlowName() || '…'}}</b>
+    </nav>
+    <div class="page-head tight">
+     <div>
+      <code class="row-id">{{currentFlowId()}}</code>
+      <h1>{{currentFlowName() || ('wf.untitled'|t)}} @if(!currentFlow()){<span class="pill" data-state="draft">{{'wf.state.draft'|t}}</span>}</h1>
+      <p class="sub">@if(currentFlow()?.description; as text){{{text}} · }@if(currentFlow()){{{scheduleText(currentFlow()!)}} }@if(lastRun(); as last){ · {{'wf.lastRun'|t}} <b [class.danger-text]="last.status==='FAILED'">{{('status.'+last.status)|t}}</b> {{last.createdAt|date:df('short')}} }</p>
+     </div>
+     <div class="actions">
+      @if(currentFlow(); as flow){
+       @if((flow.nextFire||flowScheduleIds(flow).length) && can(flow.id,false,'ADMIN')){<button class="secondary" [disabled]="busy()" (click)="toggle(flow)">{{(flow.enabled?'wf.pause':'wf.resume')|t}}</button>}
+       @if(flow.nextFire && can(flow.id,true,'RUN')){<button class="secondary" (click)="backfillId.set(flow.id)">{{'wf.backfill'|t}}</button>}
+      }
+      @if(currentFlow(); as flow){@if(can(flow.id,true,'RUN')){<button class="primary" [disabled]="busy()" (click)="openLaunch(flow)">▷ {{'wf.runEllipsis'|t}}</button>}}
+     </div>
+    </div>
+    <div class="tabs" role="tablist" [attr.aria-label]="'wf.sections'|t">
+     @for(tab of wfTabs;track tab){<button role="tab" [attr.aria-selected]="wfTab()===tab" [class.active]="wfTab()===tab" [disabled]="tab==='runs' && !currentFlow()" (click)="wfTab.set(tab)">{{('wf.tab.'+tab)|t}}</button>}
+    </div>
+
+    @if(wfTab()==='design'){
+     <div class="design-bar">
+      <div class="segmented"><button [class.active]="editorTab==='designer'" (click)="editorTab='designer'">✦ {{'wf.designer'|t}}</button><button [class.active]="editorTab==='yaml'" (click)="editorTab='yaml'">〈〉 YAML</button></div>
+      <span class="validity" [attr.data-state]="validState()">@switch(validState()){@case('checking'){ {{'wf.checking'|t}} }@case('valid'){ ✓ {{'wf.valid'|t}} }@case('invalid'){ ✕ {{validation()?.message}} }@default{}}</span>
+      <span class="muted">{{'ns.label'|t}} <b>{{currentFlowNs()}}</b> · {{(currentEditable()?'wf.editable':'wf.readOnly')|t}}</span>
+      <button class="ghost" [disabled]="busy()" (click)="validate()">{{'wf.validate'|t}}</button>
+      @if(currentEditable()){<button class="primary" [disabled]="busy()" (click)="save()">{{'common.save'|t}}</button>}
+     </div>
+     <section class="panel designer-panel">
+      @if(editorTab==='yaml'){@defer(on immediate){<hulotask-yaml-editor [value]="yaml" [jobNames]="jobNames()" [pluginTypes]="pluginTypes()" [readOnly]="!currentEditable()" (valueChange)="updateYaml($event)"/>}}
+      @else{<hulotask-flow-designer [value]="yaml" [layout]="layout" [taskTypes]="taskTypes()" [workflowItems]="workflowItems()" [idLocked]="!!editingFlow()" [errors]="validation()" [readOnly]="!currentEditable()" (valueChange)="updateYaml($event)" (layoutChange)="layout=$event"/>}
+     </section>
+     @if(definition();as flow){<section class="panel topology"><h2>{{'wf.validated'|t}} · {{flow.name || flow.id}}</h2><div class="nodes">@for(task of flow.tasks;track task.id){<div class="node"><small>{{task.type}}</small><strong>{{task.name || task.id}}</strong><span>{{task.dependsOn?.length ? ('wf.deps'|t:{count: task.dependsOn!.length}) : ('wf.start'|t)}}</span></div>}</div></section>}
+    }
+    @if(wfTab()==='runs'){<ng-container *ngTemplateOutlet="runTable; context: {runs: flowRuns(), filters: false}"/>}
+    @if(wfTab()==='schedules'){
+     <section class="panel padded">
+      <h2>{{'wf.schedulesTitle'|t}}</h2>
+      @if(currentEditable()){<p class="muted">{{'wf.schedulesHint'|t}}</p>}
+      <div class="check-list">@for(schedule of flowSchedules();track schedule.id){<label class="check-row"><input type="checkbox" [checked]="selectedSchedules().includes(schedule.id)" [disabled]="!currentEditable()" (change)="assignSchedule(schedule.id,$any($event.target).checked)"><span><small class="row-id">{{schedule.id}}</small><b>{{schedule.name}}</b><small>{{('schedule.kind.'+schedule.kind)|t}}{{schedule.enabled?'':' · '+('schedule.paused'|t)}}</small></span></label>}@empty{<p class="muted">{{'wf.noSchedules'|t}} @if(platformAdmin()){<button class="link" (click)="go('schedules')">{{'nav.schedules'|t}} →</button>}</p>}</div>
+      @if(currentEditable()){<div class="form-actions"><button class="primary" [disabled]="busy()" (click)="save()">{{'common.save'|t}}</button></div>}
+     </section>
+    }
+    @if(wfTab()==='settings'){
+     <section class="panel padded settings">
+      <h2>{{'wf.settings'|t}}</h2>
+      <dl class="facts">
+       <dt>{{'ns.label'|t}}</dt><dd>{{currentFlowNs()}}</dd>
+       <dt>{{'wf.key'|t}}</dt><dd><code>{{currentKey()}}</code></dd>
+       <dt>{{'wf.yourRights'|t}}</dt><dd>{{rightsText()}}</dd>
+       <dt>API</dt><dd><code>POST /api/workflows/{{currentKey()}}/executions</code></dd>
+      </dl>
+      <p class="muted">{{'wf.settingsHint'|t}}</p>
+      @if(currentFlow() && can(currentKey(),false,'ADMIN')){<div class="danger-zone"><div><b>{{'wf.delete'|t}}</b><p class="muted">{{'wf.deleteHint'|t}}</p></div><button class="icon-button trash" [disabled]="busy()" (click)="deleteFlow()" [attr.aria-label]="'wf.delete'|t" [title]="'wf.delete'|t"><hulotask-trash/></button></div>}
+     </section>
+    }
+   }
+
+   <!-- ============================================================ OTHER VIEWS -->
+   @if(view()==='schedules'){
+    <div class="page-head"><div><h1>{{'nav.schedules'|t}}</h1><p class="sub">{{(platformAdmin()?'schedule.subtitle':'schedule.subtitleReader')|t}}</p></div></div>
+    <hulotask-schedules [schedules]="shownSchedules()" [admin]="platformAdmin()" [busy]="busy()" [previewDates]="previewDates()" (save)="saveSchedule($event)" (remove)="removeSchedule($event)" (preview)="previewSchedule($event)"/>
+   }
+   @if(view()==='agents'){
+    <div class="page-head"><div><h1>{{'nav.agents'|t}}</h1><p class="sub">{{'agents.subtitle'|t}}</p></div></div>
+    <hulotask-agents [groups]="nsAgents()" [canManage]="manages" (remove)="deleteJob($event)"/>
+    @if(platformAdmin()){<hulotask-agent-tokens [api]="apiCall"/>}
+   }
+
+   @if(platformAdmin() && view()==='namespaces'){
+    <div class="page-head"><div><h1>{{'nav.namespaces'|t}}</h1><p class="sub">{{'ns.subtitle'|t}}</p></div></div>
+    <section class="panel">
+     <div class="table-scroll"><table class="data"><thead><tr><th>{{'ns.label'|t}}</th><th>{{'common.description'|t}}</th><th>{{'ns.workflows'|t}}</th><th>{{'ns.created'|t}}</th><th><span class="sr-only">{{'common.actions'|t}}</span></th></tr></thead><tbody>@for(ns of namespaces();track ns.id){<tr><td><span class="ns-name"><span class="ns-swatch" [style.background]="nsColor(ns.id)"></span><b>{{ns.id}}</b></span>@if(ns.id===namespace()){<small>{{'ns.selected'|t}}</small>}</td><td><input #description class="inline-input" [attr.aria-label]="'ns.descriptionOf'|t:{ns: ns.id}" [value]="ns.description || ''" maxlength="500"></td><td class="muted">{{nsCount(ns.id)}}</td><td class="muted">{{ns.createdAt|date:df('day')}}</td><td class="row-actions"><button class="ghost small" (click)="pickNamespace(ns.id);go('home')">{{'common.open'|t}}</button><button class="ghost small" [disabled]="busy()" (click)="saveNamespaceDescription(ns,description.value)">{{'common.save'|t}}</button>@if(ns.id!=='default'){<button class="icon-button trash" [disabled]="busy()" (click)="deleteNamespace(ns)" [attr.aria-label]="'common.delete'|t" [title]="'common.delete'|t"><hulotask-trash/></button>}</td></tr>}</tbody></table></div>
+     <form class="namespace-form" (ngSubmit)="createNamespace()"><label>{{'common.id'|t}}<input name="nsId" [(ngModel)]="nsDraft.id" required pattern="[a-z0-9][a-z0-9_-]{0,39}" placeholder="finance"></label><label>{{'common.description'|t}}<input name="nsDescription" [(ngModel)]="nsDraft.description" maxlength="500" [placeholder]="'ns.descriptionPlaceholder'|t"></label><button class="primary" type="submit" [disabled]="busy()">+ {{'ns.create'|t}}</button></form>
+     <p class="muted namespace-help">{{'ns.help'|t}}</p>
+    </section>
+   }
+
+   @if(platformAdmin() && view()==='plugins'){
+    <div class="page-head"><div><h1>{{'nav.plugins'|t}}</h1><p class="sub">{{'plugins.subtitle'|t}}</p></div></div>
+    <hulotask-plugins [overview]="plugins()" [busy]="busy()" (reload)="reloadPlugins()" (install)="installPlugin($event)" (remove)="removePlugin($event)"/>
+   }
+   @if(platformAdmin() && view()==='users'){
+    <div class="page-head"><div><h1>{{'nav.users'|t}}</h1><p class="sub">{{'users.subtitle'|t}}</p></div></div>
+    <hulotask-users [users]="users()" [workflowIds]="workflowKeys()" [namespaces]="namespaceIds()" [busy]="busy()" (save)="saveUser($event)"/>
+   }
+
+   @if(view()==='help'){
+    <div class="page-head"><div><h1>{{'nav.help'|t}}</h1><p class="sub">{{'help.subtitle'|t}}</p></div></div>
+    <section class="help-grid">
+     <article class="card"><h3>Shell</h3><p>{{'help.shell'|t}}</p><code>type: shell<br>command: echo Hello</code></article>
+     <article class="card"><h3>HTTP</h3><p>{{'help.http'|t}}</p><code>type: http<br>url: https://example.com<br>headers: &#123;Authorization: …&#125;</code></article>
+     <article class="card"><h3>{{'type.subflow'|t}}</h3><p>{{'help.subflow'|t}}</p><code>type: subflow<br>workflow: child-flow</code></article>
+     <article class="card"><h3>{{'type.job'|t}}</h3><p>{{'help.job'|t}}</p><code>type: job<br>job: billing.close-month<br>params: &#123;month: '$&#123;inputs.month&#125;'&#125;</code></article>
+     <article class="card"><h3>{{'help.links'|t}}</h3><p>{{'help.linksText'|t}}</p><code>dependsOn:<br>  - extract<br>  - &#123;task: load, when: failure&#125;</code></article>
+     <article class="card"><h3>{{'nav.namespaces'|t}}</h3><p>{{'help.namespaces'|t}}</p><code>namespace: finance<br>workflow: shared.notify</code></article>
+    </section>
+    <section class="panel padded docs"><h2>{{'help.roles'|t}}</h2><p>{{'help.rolesText'|t}}</p><code>POST /api/auth/login<br>GET /api/stream (Server-Sent Events)<br>GET /api/namespaces<br>GET /api/workflows?namespace=…<br>GET /api/task-types<br>GET /api/agents<br>GET|POST /api/users<br>POST /api/agent/v1/… (agents, Bearer token)</code><p>{{'help.csrf'|t}}</p></section>
+   }
+   }
+  </main>
+ </div>
+</div>
+
+@if(loginVisible()){
+ <div class="overlay center"><form class="modal" role="dialog" aria-modal="true" [attr.aria-label]="'user.signIn'|t" (ngSubmit)="login()"><h2>{{'user.signIn'|t}}</h2><p class="muted">{{'user.signInHint'|t}}</p>@if(error()){<div class="notice error" role="alert">{{error()}}</div>}@if(sso().sso){<button type="button" class="primary sso-button" (click)="ssoLogin()" [disabled]="busy()">{{'user.ssoSignIn'|t:{name: sso().ssoLabel} }}</button><div class="sso-divider"><span>{{'user.orLocal'|t}}</span></div>}<label>{{'user.username'|t}}<input name="username" autocomplete="username" [(ngModel)]="username" required></label><label>{{'user.password'|t}}<input name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required></label><footer><button type="button" class="ghost" (click)="loginVisible.set(false);password=''">{{'common.close'|t}}</button><button class="primary" type="submit" [disabled]="busy()">{{'user.signIn'|t}}</button></footer></form></div>
+}
+
+@if(selected();as run){
+ <div class="overlay" (click)="closeExecution()">
+  <section class="drawer" role="dialog" aria-modal="true" [attr.aria-label]="'exec.details'|t" (click)="$event.stopPropagation()">
+   <div class="drawer-head"><div><span class="kicker">{{'exec.details'|t}}</span><h2>{{flowName(run.workflowId) || '…'}}</h2><small class="muted">{{run.id}}</small></div><button class="icon-button" [attr.aria-label]="'common.close'|t" (click)="closeExecution()">×</button></div>
+   <div class="drawer-body">
+    <div class="run-summary"><span class="badge" [attr.data-status]="run.status">{{('status.'+run.status)|t}}</span><span>{{duration(run.startedAt,run.finishedAt)}}</span><span class="trigger">{{('trigger.'+run.triggerType)|t}}</span>
+     @if(run.parentExecutionId){<button class="ghost small" (click)="inspect({id:run.parentExecutionId,workflowId:'',status:'',triggerType:'',createdAt:'',startedAt:null,finishedAt:null,error:null})">↑ {{'exec.parent'|t}}</button>}
+     <span class="spacer"></span>
+     @if(can(run.workflowId,true,'RUN')){@if(run.status==='RUNNING'||run.status==='QUEUED'){<button class="secondary small" [disabled]="busy()" (click)="cancel(run)">{{'exec.cancel'|t}}</button>}<button class="primary small" [disabled]="busy()" (click)="replay(run)">↻ {{'exec.replay'|t}}</button>}
+    </div>
+    <div class="segmented"><button [class.active]="detailTab()==='graph'" (click)="detailTab.set('graph')">{{'exec.graph'|t}}</button><button [class.active]="detailTab()==='tasks'" (click)="detailTab.set('tasks')">{{'exec.tasksLogs'|t}}</button></div>
+    @if(run.error){<div class="notice error">{{run.error}}</div>}
+    @if(detailTab()==='graph'){
+     @if(run.definition){<div class="run-graph"><hulotask-flow-designer mode="run" [readOnly]="true" [value]="run.definition" [layout]="runLayout(run)" [taskTypes]="taskTypes()" [workflowItems]="runWorkflowItems()" [statuses]="statusMap()" (nodeSelect)="focusTask($event)"/></div>}
+     @if(focused(); as task){
+      <div class="task-focus" id="task-focus">
+       <div class="task-focus-head"><span class="badge" [attr.data-status]="task.status">{{('status.'+task.status)|t}}</span><strong>{{taskName(task.taskId)}}</strong><small>{{task.job || task.type}} · {{task.workerGroup}} · {{'exec.attempt'|t:{n: task.attempt} }} · {{duration(task.startedAt,task.finishedAt)}}</small>@if(task.childExecutionId){<button class="ghost small" (click)="openChild(task)">{{'exec.openChild'|t}} →</button>}</div>
+       @if(progress(task) !== null){<div class="progress"><i [style.width.%]="progress(task)"></i><span>{{progress(task)}}%</span></div>}
+       @if(task.error){<div class="notice error">{{task.error}}</div>}
+       <pre class="log">{{task.logs||('exec.noLogs'|t)}}</pre>
+       @if(task.output){<h4>{{'exec.output'|t}}</h4><pre class="log">{{task.output}}</pre>}
+      </div>
+     }@else{<p class="muted">{{'exec.clickTask'|t}}</p>}
+    }@else{
+     @for(task of taskRuns();track task.id){<details class="task-detail" [open]="task.status==='FAILED'||task.status==='RUNNING'"><summary><span class="badge" [attr.data-status]="task.status">{{('status.'+task.status)|t}}</span><strong>{{taskName(task.taskId)}}</strong><small>{{task.job || task.type}} · {{'exec.attempt'|t:{n: task.attempt} }} · {{duration(task.startedAt,task.finishedAt)}}</small></summary>@if(progress(task) !== null){<div class="progress"><i [style.width.%]="progress(task)"></i><span>{{progress(task)}}%</span></div>}@if(task.error){<div class="notice error">{{task.error}}</div>}<pre>{{task.logs||('exec.noLogs'|t)}}</pre>@if(task.output){<h4>{{'exec.output'|t}} · exit {{task.exitCode}}</h4><pre>{{task.output}}</pre>}</details>}@empty{<p class="muted">{{'exec.waiting'|t}}</p>}
+    }
+   </div>
+  </section>
+ </div>
+}
+
+@if(launchId()){
+ <div class="overlay center"><section class="modal" role="dialog" aria-modal="true" [attr.aria-label]="'wf.launch'|t:{id: launchId()}">
+  <h2>{{'wf.launch'|t:{id: flowName(launchId())} }}</h2>
+  <div class="segmented"><button [class.active]="launchMode==='form'" (click)="launchMode='form'">{{'tasks.form'|t}}</button><button [class.active]="launchMode==='json'" (click)="launchMode='json'">JSON</button></div>
+  @if(error()){<div class="notice error">{{error()}}</div>}
+  @if(launchMode==='form'){
+   <p class="muted">{{'wf.launchHint'|t}}</p>
+   <div class="launch-rows">@for(row of launchRows();track $index){<div class="launch-row"><input [placeholder]="'common.name'|t" [(ngModel)]="row.key" [attr.aria-label]="'wf.inputName'|t"><input [placeholder]="'common.value'|t" [(ngModel)]="row.value" [attr.aria-label]="'wf.inputValue'|t"><button class="icon-button" (click)="removeLaunchRow($index)" [attr.aria-label]="'common.remove'|t">×</button></div>}@empty{<p class="muted">{{'wf.noInputs'|t}}</p>}</div>
+   <button class="ghost" (click)="addLaunchRow()">+ {{'wf.addInput'|t}}</button>
+  }@else{
+   <p class="muted">{{'wf.launchJson'|t}}</p>
+   <textarea [attr.aria-label]="'wf.inputs'|t" [(ngModel)]="inputText" spellcheck="false"></textarea>
+  }
+  <footer><button class="ghost" (click)="launchId.set('')">{{'common.close'|t}}</button><button class="primary" [disabled]="busy()" (click)="launch()">▷ {{'wf.launchNow'|t}}</button></footer>
+ </section></div>
+}
+
+@if(backfillId()){
+ <div class="overlay center"><section class="modal" role="dialog" aria-modal="true" [attr.aria-label]="'wf.backfill'|t"><h2>{{'wf.backfill'|t}} · {{flowName(backfillId())}}</h2><p class="muted">{{'wf.backfillHint'|t}}</p>@if(error()){<div class="notice error">{{error()}}</div>}<label>{{'wf.from'|t}}<input type="datetime-local" [(ngModel)]="backfillFrom"></label><label>{{'wf.to'|t}}<input type="datetime-local" [(ngModel)]="backfillTo"></label><footer><button class="ghost" (click)="backfillId.set('')">{{'common.close'|t}}</button><button class="primary" [disabled]="busy()" (click)="backfill()">{{'wf.queueBackfill'|t}}</button></footer></section></div>
+}

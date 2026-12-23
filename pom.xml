@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.5.6</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>io.hulotask</groupId>
+  <artifactId>hulotask-parent</artifactId>
+  <version>0.2.0</version>
+  <packaging>pom</packaging>
+  <name>Hulotask</name>
+
+  <properties>
+    <java.version>21</java.version>
+  </properties>
+
+  <modules>
+    <module>protocol</module>
+    <module>plugin-api</module>
+    <module>hulotask-job-spring-boot-starter</module>
+    <module>backend</module>
+    <module>examples/billing-app</module>
+    <module>plugins/sqlserver-agent-plugin</module>
+    <module>plugins/file-transfer-plugin</module>
+  </modules>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.hulotask</groupId>
+        <artifactId>hulotask-protocol</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.hulotask</groupId>
+        <artifactId>hulotask-plugin-api</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.hulotask</groupId>
+        <artifactId>hulotask-job-spring-boot-starter</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+</project>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hulotask, the self-hosted job and workflow orchestrator</title>
+<meta name="description" content="Hulotask orchestrates shell scripts, HTTP calls, SQL Server Agent jobs, file transfers and Spring Boot jobs. Design workflows with the mouse or in YAML, schedule them and watch every run live.">
+<meta property="og:title" content="Hulotask">
+<meta property="og:description" content="The self-hosted job and workflow orchestrator. Define, execute, monitor.">
+<meta property="og:image" content="assets/apple-touch-icon.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#101418; --ink-2:#3a4048; --mute:#6b727c; --line:#dfe2e6;
+  --paper:#f5f6f8; --white:#fff; --beak:#ff8a00;
+  --ok:#1f9d5b; --run:#e0a800; --fail:#d6453d; --cancel:#9aa0a8;
+  --night:#161b21; --night-2:#222932;
+  --sans:"Schibsted Grotesk",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+html[data-lang=en] [lang=fr], html[data-lang=fr] [lang=en]{display:none !important}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--beak);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+code,pre{font-family:var(--mono);font-variant-ligatures:none}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.nav img{height:38px;display:block}
+.nav-links{display:flex;gap:26px;align-items:center;font-weight:500;font-size:15px}
+.nav-links a{text-decoration:none;color:var(--ink-2)}
+.nav-links a:hover{color:var(--ink)}
+.lang{border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 13px var(--sans);padding:5px 10px;border-radius:20px;cursor:pointer}
+.lang:hover{background:var(--ink);color:var(--white)}
+
+/* hero */
+.hero{padding:56px 0 72px}
+.hero h1{font-weight:900;font-size:clamp(42px,6.4vw,84px);line-height:.98;letter-spacing:-.035em;margin:0 0 26px;max-width:13ch}
+.hero p.lead{font-size:20px;line-height:1.55;color:var(--ink-2);max-width:58ch;margin:0 0 34px}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:10px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid var(--ink)}
+.btn.primary{background:var(--ink);color:var(--white)}
+.btn.primary:hover{background:var(--ink-2);border-color:var(--ink-2)}
+.btn.ghost:hover{background:var(--white)}
+.btn svg{width:20px;height:20px}
+
+/* timeline: the memorable thing */
+.board{margin-top:64px;background:var(--night);color:#e9ecef;border-radius:18px;padding:26px 28px 22px;position:relative;overflow:hidden}
+.board-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.board-head strong{font-size:17px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#aab1ba}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tl{display:grid;grid-template-columns:170px minmax(0,1fr);font-size:14px}
+.tl .axis{grid-column:2;display:flex;justify-content:space-between;color:#7d8692;font-family:var(--mono);font-size:12px;padding:0 0 8px}
+.tl .name{padding:12px 0;border-top:1px solid var(--night-2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:12px}
+.tl .name small{display:block;color:#7d8692;font-weight:400;font-size:12px}
+.tl .lane{position:relative;border-top:1px solid var(--night-2);background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--night-2) calc(25% - 1px) 25%)}
+.dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;box-shadow:0 0 0 3px var(--night)}
+.dot.ok{background:var(--ok)}.dot.run{background:var(--run)}.dot.fail{background:var(--fail)}.dot.cancel{background:var(--cancel)}
+.dot.run{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 3px var(--night),0 0 0 8px rgba(224,168,0,.25)}}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--beak);left:0}
+.now::before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--beak)}
+.js .board .dot{opacity:0;transform:scale(.4);transition:opacity .25s,transform .25s}
+.js .board .dot.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .board .dot{opacity:1;transform:none;transition:none}.dot.run{animation:none}}
+.board-foot{margin-top:14px;font-size:13px;color:#7d8692}
+
+/* sections */
+section{padding:88px 0}
+section h2{font-weight:900;font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.025em;margin:0 0 18px;max-width:20ch}
+section .intro{font-size:19px;color:var(--ink-2);max-width:60ch;margin:0 0 48px}
+
+/* sources: three ways tasks arrive */
+.sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.source{padding:28px 28px 8px 0}
+.source + .source{padding-left:28px;border-left:1px solid var(--line)}
+.source h3{font-size:22px;margin:0 0 10px;letter-spacing:-.01em}
+.source p{margin:0 0 18px;color:var(--ink-2)}
+pre.code{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:13px;line-height:1.6;overflow:auto;margin:0}
+.k{color:#8a4bd1}.s{color:#1f7a4d}.c{color:#8b9099}.a{color:#c0620a}
+
+/* feature list */
+.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px}
+.feature{display:grid;grid-template-columns:44px 1fr;gap:4px 16px;grid-template-rows:auto 1fr;align-content:start;padding:26px 0;border-top:1px solid var(--line)}
+.feature svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;grid-row:span 2;margin-top:2px}
+.feature h3{margin:0;font-size:19px;letter-spacing:-.01em}
+.feature p{margin:0;color:var(--ink-2);font-size:16px}
+.feature code{font-size:.86em;background:#e9ebee;padding:1px 5px;border-radius:4px}
+
+/* expressions band */
+.band{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-items:center}
+.split ul{padding-left:20px;color:var(--ink-2);margin:0}
+.split li{margin:6px 0}
+
+/* quick start: a real sequence */
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:22px;max-width:820px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;gap:18px;align-items:start}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--white);font-weight:700;display:grid;place-items:center}
+.steps h3{margin:6px 0 8px;font-size:19px}
+.steps p{margin:0 0 10px;color:var(--ink-2)}
+.copy{position:relative}
+.copy button{position:absolute;top:8px;right:8px;font:600 12px var(--sans);border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:4px 9px;cursor:pointer;color:var(--ink-2)}
+
+/* production */
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.facts h3{font-size:18px;margin:0 0 6px}
+.facts p{margin:0;color:var(--ink-2);font-size:16px}
+
+footer{background:var(--ink);color:#c5cad1;padding:56px 0;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:center}
+footer img{height:34px}
+footer nav{display:flex;gap:24px;flex-wrap:wrap}
+footer a{text-decoration:none}
+footer a:hover{color:var(--white)}
+
+@media (max-width:900px){
+  .sources,.features,.split,.facts{grid-template-columns:minmax(0,1fr)}
+  .source,.source + .source{padding:26px 0 10px;border-left:0}
+  .source + .source{border-top:1px solid var(--line)}
+  .nav-links a.hide-sm{display:none}
+  .tl{grid-template-columns:118px 1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  .hero{padding-top:28px}
+  .tl .axis span:nth-child(even){visibility:hidden}
+  section{padding:64px 0}
+  .board{padding:20px 16px;border-radius:14px}
+  .tl{grid-template-columns:92px 1fr;font-size:13px}
+  .tl .name small{display:none}
+  .nav-links{gap:14px}
+}
+</style>
+</head>
+<body>
+<header class="wrap nav">
+  <a href="./" aria-label="Hulotask"><img src="assets/hulotask-logo.svg" alt="Hulotask"></a>
+  <nav class="nav-links" aria-label="Main">
+    <a class="hide-sm" href="#features"><span lang="en">Features</span><span lang="fr">Fonctionnalités</span></a>
+    <a class="hide-sm" href="#start"><span lang="en">Get started</span><span lang="fr">Démarrer</span></a>
+    <a href="https://github.com/richardmasse/hulotask">GitHub</a>
+    <button class="lang" type="button" id="lang" aria-label="Changer de langue / Switch language">FR</button>
+  </nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <h1><span lang="en">Your jobs run at night. Hulotask keeps watch.</span><span lang="fr">Vos traitements tournent la nuit. Hulotask veille.</span></h1>
+  <p class="lead">
+    <span lang="en">A self-hosted orchestrator for shell scripts, HTTP calls, SQL Server Agent jobs, file transfers and your own Spring Boot jobs. Draw workflows with the mouse or write them in YAML, schedule them, and follow every run live.</span>
+    <span lang="fr">Un orchestrateur auto-hébergé pour vos scripts shell, appels HTTP, jobs SQL Server Agent, transferts de fichiers et vos propres jobs Spring Boot. Dessinez les workflows à la souris ou écrivez-les en YAML, planifiez-les et suivez chaque exécution en direct.</span>
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="#start"><span lang="en">Run it with Docker</span><span lang="fr">Lancer avec Docker</span></a>
+    <a class="btn ghost" href="https://github.com/richardmasse/hulotask">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      <span lang="en">View the source</span><span lang="fr">Voir le code</span>
+    </a>
+  </div>
+
+  <div class="board" aria-label="Example execution timeline">
+    <div class="board-head">
+      <strong><span lang="en">Last night, in the console</span><span lang="fr">La nuit dernière, dans la console</span></strong>
+      <div class="legend">
+        <span><i style="background:var(--ok)"></i><span lang="en">Succeeded</span><span lang="fr">Réussie</span></span>
+        <span><i style="background:var(--run)"></i><span lang="en">Running</span><span lang="fr">En cours</span></span>
+        <span><i style="background:var(--fail)"></i><span lang="en">Failed</span><span lang="fr">Échouée</span></span>
+        <span><i style="background:var(--cancel)"></i><span lang="en">Cancelled</span><span lang="fr">Annulée</span></span>
+      </div>
+    </div>
+    <div class="tl" id="tl">
+      <div class="axis"><span>20:00</span><span>23:00</span><span>02:00</span><span>05:00</span><span>08:00</span></div>
+    </div>
+    <p class="board-foot"><span lang="en">The workflow timeline, as Hulotask shows it: one row per workflow, one dot per execution. Click a dot in the real console to open its tasks and logs.</span><span lang="fr">La frise des workflows, telle que Hulotask l’affiche : une ligne par workflow, une pastille par exécution. Dans la vraie console, un clic ouvre les tâches et les logs.</span></p>
+  </div>
+</div>
+
+<section id="sources">
+  <div class="wrap">
+    <h2><span lang="en">Every job in one place</span><span lang="fr">Tous les traitements au même endroit</span></h2>
+    <p class="intro"><span lang="en">Tasks come from three sources, and one workflow can mix all of them.</span><span lang="fr">Les tâches viennent de trois sources, et un même workflow peut les mélanger.</span></p>
+    <div class="sources">
+      <div class="source">
+        <h3><span lang="en">Built-in tasks</span><span lang="fr">Tâches intégrées</span></h3>
+        <p><span lang="en">Shell commands, HTTP calls and subflows, declared in the designer or in YAML.</span><span lang="fr">Commandes shell, appels HTTP et sous-workflows, déclarés dans le concepteur ou en YAML.</span></p>
+<pre class="code"><span class="k">- id</span>: extract
+  <span class="k">type</span>: shell
+  <span class="k">command</span>: ./extract.sh
+  <span class="k">retries</span>: 2
+<span class="k">- id</span>: alert
+  <span class="k">type</span>: http
+  <span class="k">url</span>: <span class="s">https://hooks.example.com</span>
+  <span class="k">dependsOn</span>:
+    - {task: extract, when: failure}</pre>
+      </div>
+      <div class="source">
+        <h3><span lang="en">Your Spring Boot code</span><span lang="fr">Votre code Spring Boot</span></h3>
+        <p><span lang="en">Add the starter, annotate a method. It shows up in the palette with a form built from its parameters.</span><span lang="fr">Ajoutez le starter, annotez une méthode. Elle apparaît dans la palette avec un formulaire tiré de ses paramètres.</span></p>
+<pre class="code"><span class="a">@HulotaskJob</span>(id = <span class="s">"billing.close-month"</span>,
+          retries = 2)
+<span class="k">public</span> Report closeMonth(
+    <span class="a">@HulotaskParam</span>(<span class="s">"month"</span>) YearMonth m,
+    JobContext ctx) {
+  ctx.log(<span class="s">"Closing {}"</span>, m);
+  ctx.progress(50);
+  <span class="k">return</span> report;
+}</pre>
+      </div>
+      <div class="source">
+        <h3><span lang="en">Plugins</span><span lang="fr">Plugins</span></h3>
+        <p><span lang="en">Drop a jar and reload, no restart. <a href="https://github.com/richardmasse/hulotask/tree/main/plugins">Two plugins are provided</a>: SQL Server Agent jobs, and file transfers between folders and SFTP servers.</span><span lang="fr">Déposez un jar et rechargez, sans redémarrage. <a href="https://github.com/richardmasse/hulotask/tree/main/plugins">Deux plugins sont fournis</a> : jobs SQL Server Agent, et transferts de fichiers entre dossiers et serveurs SFTP.</span></p>
+<pre class="code"><span class="k">- id</span>: nightly-etl
+  <span class="k">type</span>: sqlserver-agent
+  <span class="k">params</span>: {connection: prod, job: <span class="s">Nightly ETL</span>}
+<span class="k">- id</span>: push
+  <span class="k">type</span>: transfert-de-fichiers
+  <span class="k">dependsOn</span>: [nightly-etl]
+  <span class="k">params</span>:
+    source: {type: file, path: /data/out}
+    destination: {type: sftp, host: <span class="s">sftp.example.com</span>}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="band">
+  <div class="wrap">
+    <h2><span lang="en">What Hulotask does</span><span lang="fr">Ce que fait Hulotask</span></h2>
+    <p class="intro"><span lang="en">Define, execute, monitor. Everything the console does is also a REST endpoint.</span><span lang="fr">Définir, exécuter, surveiller. Tout ce que fait la console est aussi un point d’API REST.</span></p>
+    <div class="features">
+      <div class="feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="7" height="5" rx="1.5"/><rect x="15" y="9" width="7" height="5" rx="1.5"/><rect x="2" y="16" width="7" height="5" rx="1.5"/><path d="M9 5.5h2.5a1 1 0 0 1 1 1v4.5H15M9 18.5h2.5a1 1 0 0 0 1-1v-4.5"/></svg>
+        <h3><span lang="en">Graphical designer</span><span lang="fr">Concepteur graphique</span></h3>
+        <p><span lang="en">Drag tasks from the palette and link them. The YAML editor, with autocompletion and inline validation, stays in sync.</span><span lang="fr">Glissez les tâches depuis la palette et reliez-les. L’éditeur YAML, avec autocomplétion et validation en ligne, reste synchronisé.</span></p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 11 16.7 6M7.3 13l9.4 5"/></svg>
+        <h3><span lang="en">Real dependency graphs</span><span lang="fr">De vrais graphes de dépendances</span></h3>
+        <p><span lang="en">Success, failure and always links, <code>startWhen: any</code>, conditions, <code>forEach</code> loops, retries, timeouts and concurrency limits.</span><span lang="fr">Liens succès, échec et toujours, <code>startWhen: any</code>, conditions, boucles <code>forEach</code>, reprises, délais et limites de concurrence.</span></p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
+        <h3><span lang="en">Schedules</span><span lang="fr">Planifications</span></h3>
+        <p><span lang="en">Cron with time zones, Quartz cron, one-shot, daily, weekly or monthly with time windows, and at startup. Preview the next runs before saving.</span><span lang="fr">Cron avec fuseau horaire, cron Quartz, une fois, quotidien, hebdomadaire ou mensuel avec plages horaires, et au démarrage. Aperçu des prochaines occurrences.</span></p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg>
+        <h3><span lang="en">Live monitoring</span><span lang="fr">Suivi en direct</span></h3>
+        <p><span lang="en">Logs and progress streamed as they happen. Replay, cancel, backfill a date range, or start a workflow from an API trigger.</span><span lang="fr">Logs et progression diffusés en temps réel. Rejouer, annuler, rattraper une période ou démarrer un workflow par un déclencheur API.</span></p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
+        <h3><span lang="en">Namespaces and permissions</span><span lang="fr">Namespaces et droits</span></h3>
+        <p><span lang="en">Split workflows by team or environment. Grant a role on one workflow, a whole namespace or everything, picked from a tree.</span><span lang="fr">Séparez les workflows par équipe ou par environnement. Donnez un rôle sur un workflow, un namespace entier ou tout, choisi dans une arborescence.</span></p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <h3><span lang="en">Single sign-on</span><span lang="fr">Connexion SSO</span></h3>
+        <p><span lang="en">Sign in with Microsoft Entra ID, Google, Keycloak or any OpenID Connect provider. Roles come from app roles or groups; password sign-in stays available.</span><span lang="fr">Connexion avec Microsoft Entra ID, Google, Keycloak ou tout fournisseur OpenID Connect. Les rôles viennent des rôles d’application ou des groupes ; la connexion par mot de passe reste disponible.</span></p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/></svg>
+        <h3><span lang="en">Agent tokens in the console</span><span lang="fr">Jetons d’agent dans la console</span></h3>
+        <p><span lang="en">One token per application, created, disabled or revoked in a click. Hulotask keeps only a fingerprint and shows the secret once.</span><span lang="fr">Un jeton par application, créé, désactivé ou révoqué d’un clic. Hulotask n’en garde qu’une empreinte et n’affiche le secret qu’une fois.</span></p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
+        <h3><span lang="en">Agents that dial out</span><span lang="fr">Des agents qui appellent le serveur</span></h3>
+        <p><span lang="en">Applications connect by long poll: no inbound port, works behind firewalls. If an instance dies, its tasks are retried elsewhere.</span><span lang="fr">Les applications se connectent en long polling : aucun port à ouvrir, fonctionne derrière un pare-feu. Si une instance tombe, ses tâches reprennent ailleurs.</span></p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H7a2 2 0 0 0-2 2v4l-2 3 2 3v4a2 2 0 0 0 2 2h2M15 3h2a2 2 0 0 1 2 2v4l2 3-2 3v4a2 2 0 0 1-2 2h-2"/></svg>
+        <h3><span lang="en">Sandboxed expressions</span><span lang="fr">Expressions isolées</span></h3>
+        <p><span lang="en">Compute dates, file names and conditions inside commands and parameters. Checked when you save.</span><span lang="fr">Calculez dates, noms de fichiers et conditions dans les commandes et paramètres. Vérifiées à l’enregistrement.</span></p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg>
+        <h3><span lang="en">A console in English and French</span><span lang="fr">Une console en français et en anglais</span></h3>
+        <p><span lang="en">Light, dark or system theme. Every action is also available through the REST API with an API key.</span><span lang="fr">Thème clair, sombre ou système. Chaque action est aussi disponible par l’API REST avec une clé.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="expressions">
+  <div class="wrap split">
+    <div>
+      <h2><span lang="en">Yesterday’s file, by name</span><span lang="fr">Le fichier d’hier, par son nom</span></h2>
+      <p class="intro" style="margin-bottom:22px"><span lang="en">Expressions use a sandboxed JEXL: they read inputs and call a fixed list of functions, never Java classes.</span><span lang="fr">Les expressions utilisent un JEXL isolé : elles lisent les entrées et appellent une liste fixe de fonctions, jamais de classes Java.</span></p>
+      <ul>
+        <li lang="en">Dates: <code>today()</code>, <code>plusDays</code>, <code>lastDayOfMonth</code>, <code>weekday</code>, <code>format</code></li>
+        <li lang="fr">Dates : <code>today()</code>, <code>plusDays</code>, <code>lastDayOfMonth</code>, <code>weekday</code>, <code>format</code></li>
+        <li lang="en">Text: <code>upper</code>, <code>padLeft</code>, <code>replace</code>, and <code>quote</code> for safe shell arguments</li>
+        <li lang="fr">Texte : <code>upper</code>, <code>padLeft</code>, <code>replace</code>, et <code>quote</code> pour des arguments shell sûrs</li>
+        <li lang="en">Conditions skip a task when they are false</li>
+        <li lang="fr">Une condition fausse saute la tâche</li>
+      </ul>
+    </div>
+<pre class="code"><span class="k">command</span>: <span class="s">"export.sh ${format(plusDays(today(), -1), 'yyyyMMdd')}"</span>
+<span class="k">params</span>:
+  file: <span class="s">"report-${format(today(), 'yyyy-MM-dd')}.csv"</span>
+  env: <span class="s">"${upper(inputs.env)}"</span>
+<span class="k">condition</span>: <span class="s">"inputs.env == 'prod' &amp;&amp; weekday(today()) &lt;= 5"</span></pre>
+  </div>
+</section>
+
+<section id="start" class="band">
+  <div class="wrap">
+    <h2><span lang="en">Running in five minutes</span><span lang="fr">En marche en cinq minutes</span></h2>
+    <p class="intro"><span lang="en">You need Docker with Compose. PostgreSQL comes with it.</span><span lang="fr">Il faut Docker avec Compose. PostgreSQL est inclus.</span></p>
+    <ol class="steps">
+      <li>
+        <div>
+          <h3><span lang="en">Get the code</span><span lang="fr">Récupérer le code</span></h3>
+          <div class="copy"><pre class="code">git clone https://github.com/richardmasse/hulotask.git
+cd hulotask</pre><button type="button" data-copy>Copy</button></div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3><span lang="en">Set your secrets</span><span lang="fr">Définir les secrets</span></h3>
+          <p><span lang="en">Copy the example file and replace every value: API key, admin password, encryption key and database password.</span><span lang="fr">Copiez le fichier d’exemple et remplacez chaque valeur : clé d’API, mot de passe admin, clé de chiffrement et mot de passe de la base.</span></p>
+          <div class="copy"><pre class="code">cp .env.example .env</pre><button type="button" data-copy>Copy</button></div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3><span lang="en">Start Hulotask</span><span lang="fr">Démarrer Hulotask</span></h3>
+          <p><span lang="en">To also run the demo application and its three Spring Boot jobs, create an agent token in <em>Applications &amp; jobs</em>, put it in <code>HULOTASK_AGENT_TOKEN</code>, and add <code>--profile examples</code>.</span><span lang="fr">Pour lancer aussi l’application de démonstration et ses trois jobs Spring Boot, créez un jeton d’agent dans <em>Applications &amp; jobs</em>, mettez-le dans <code>HULOTASK_AGENT_TOKEN</code> et ajoutez <code>--profile examples</code>.</span></p>
+          <div class="copy"><pre class="code">docker compose up --build -d</pre><button type="button" data-copy>Copy</button></div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3><span lang="en">Open the console</span><span lang="fr">Ouvrir la console</span></h3>
+          <p><span lang="en">Go to <a href="http://localhost:4200">localhost:4200</a> and sign in as <code>admin</code> with the password from <code>.env</code>.</span><span lang="fr">Allez sur <a href="http://localhost:4200">localhost:4200</a> et connectez-vous en <code>admin</code> avec le mot de passe de <code>.env</code>.</span></p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="production">
+  <div class="wrap">
+    <h2><span lang="en">Built to run unattended</span><span lang="fr">Conçu pour tourner sans surveillance</span></h2>
+    <p class="intro"><span lang="en">Spring Boot 3.5 on Java 21, Angular 20, PostgreSQL with Flyway migrations.</span><span lang="fr">Spring Boot 3.5 sur Java 21, Angular 20, PostgreSQL avec migrations Flyway.</span></p>
+    <div class="facts">
+      <div>
+        <h3><span lang="en">Several servers, one database</span><span lang="fr">Plusieurs serveurs, une base</span></h3>
+        <p><span lang="en">Tasks are claimed with <code>SKIP LOCKED</code> and scheduled slots are deduplicated, so instances never run the same occurrence twice.</span><span lang="fr">Les tâches sont réclamées avec <code>SKIP LOCKED</code> et les occurrences planifiées dédupliquées : deux instances ne lancent jamais la même.</span></p>
+      </div>
+      <div>
+        <h3><span lang="en">Leases and heartbeats</span><span lang="fr">Baux et battements de cœur</span></h3>
+        <p><span lang="en">A worker that disappears loses its lease and the attempt is retried. A crash never leaves an execution stuck.</span><span lang="fr">Un worker qui disparaît perd son bail et la tentative est relancée. Un plantage ne bloque jamais une exécution.</span></p>
+      </div>
+      <div>
+        <h3><span lang="en">Hardened container</span><span lang="fr">Conteneur durci</span></h3>
+        <p><span lang="en">Read-only file system, no Linux capabilities, memory and process limits, console bound to localhost by default.</span><span lang="fr">Système de fichiers en lecture seule, aucune capacité Linux, limites de mémoire et de processus, console liée à localhost par défaut.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/hulotask-logo-dark.svg" alt="Hulotask">
+    <nav aria-label="Footer">
+      <a href="https://github.com/richardmasse/hulotask">GitHub</a>
+      <a lang="en" href="https://github.com/richardmasse/hulotask#readme">Documentation</a><a lang="fr" href="https://github.com/richardmasse/hulotask/blob/main/README.fr.md">Documentation</a>
+      <a lang="en" href="https://github.com/richardmasse/hulotask/blob/main/docs/plugins.md">Plugins</a><a lang="fr" href="https://github.com/richardmasse/hulotask/blob/main/docs/fr/plugins.md">Plugins</a>
+      <a lang="en" href="https://github.com/richardmasse/hulotask/blob/main/docs/sso.md">Single sign-on</a><a lang="fr" href="https://github.com/richardmasse/hulotask/blob/main/docs/fr/sso.md">Connexion SSO</a>
+      <a href="https://github.com/richardmasse/hulotask/issues"><span lang="en">Report an issue</span><span lang="fr">Signaler un problème</span></a>
+    </nav>
+    <a id="license-note" href="https://github.com/richardmasse/hulotask/blob/main/LICENSE"><span lang="en">Open source, Apache 2.0 license</span><span lang="fr">Open source, licence Apache 2.0</span></a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement; root.classList.add('js');
+  // language
+  var saved=null; try{saved=localStorage.getItem('hulotask-lang')}catch(e){}
+  var lang=saved||((navigator.language||'en').slice(0,2)==='fr'?'fr':'en');
+  var btn=document.getElementById('lang');
+  function setLang(l){
+    lang=l; root.dataset.lang=l; root.lang=l; btn.textContent=l==='fr'?'EN':'FR';
+    document.querySelectorAll('[data-copy]').forEach(function(b){b.textContent=l==='fr'?'Copier':'Copy'});
+    try{localStorage.setItem('hulotask-lang',l)}catch(e){}
+  }
+  btn.addEventListener('click',function(){setLang(lang==='fr'?'en':'fr')});
+  setLang(lang);
+
+  // copy buttons
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var text=b.previousElementSibling.textContent;
+      navigator.clipboard.writeText(text).then(function(){
+        b.textContent=lang==='fr'?'Copié':'Copied';
+        setTimeout(function(){b.textContent=lang==='fr'?'Copier':'Copy'},1500);
+      });
+    });
+  });
+
+  // timeline: 20:00 -> 08:00, positions in % of the night
+  var rows=[
+    ['nightly-extract','shell · cron 0 22 * * *',[[16.7,'ok'],[41.7,'ok'],[66.7,'ok']]],
+    ['month-end','finance · 3 tasks',[[25,'fail'],[29,'ok']]],
+    ['sql-agent-etl','sqlserver-agent',[[33.3,'ok'],[58.3,'ok']]],
+    ['sftp-push','transfert-de-fichiers',[[45,'ok'],[70,'cancel'],[83.3,'ok']]],
+    ['billing.close-month','@HulotaskJob · billing',[[50,'ok'],[92,'run']]]
+  ];
+  var tl=document.getElementById('tl'), dots=[];
+  rows.forEach(function(r){
+    var n=document.createElement('div'); n.className='name';
+    n.textContent=r[0]; var s=document.createElement('small'); s.textContent=r[1]; n.appendChild(s);
+    var lane=document.createElement('div'); lane.className='lane';
+    r[2].forEach(function(d){
+      var e=document.createElement('span'); e.className='dot '+d[1]; e.style.left=d[0]+'%';
+      e.dataset.at=d[0]; lane.appendChild(e); dots.push(e);
+    });
+    tl.appendChild(n); tl.appendChild(lane);
+  });
+  // the one orchestrated moment: the "now" line sweeps the night once
+  var lanes=tl.querySelectorAll('.lane');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||/[?&]still/.test(location.search)){dots.forEach(function(d){d.classList.add('on')});return}
+  var nows=[]; lanes.forEach(function(l){var n=document.createElement('span');n.className='now';l.appendChild(n);nows.push(n)});
+  nows.forEach(function(n,i){if(i)n.style.display='none';n.style.top='-1px'});
+  // a single line spanning all lanes
+  var line=nows[0]; line.style.height=(tl.querySelector('.lane:last-child').offsetTop+tl.querySelector('.lane:last-child').offsetHeight-lanes[0].offsetTop)+'px';
+  line.style.bottom='auto'; line.style.zIndex=2;
+  var start=null, dur=2600, target=94;
+  function step(t){
+    if(!start)start=t; var p=Math.min(1,(t-start)/dur), x=target*(1-Math.pow(1-p,3));
+    line.style.left=x+'%';
+    dots.forEach(function(d){if(+d.dataset.at<=x)d.classList.add('on')});
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+  // background tabs throttle animation frames: make sure the board ends complete
+  setTimeout(function(){line.style.left=target+'%';dots.forEach(function(d){d.classList.add('on')})},dur+400);
+})();
+</script>
+</body>
+</html>

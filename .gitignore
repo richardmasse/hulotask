@@ -1,0 +1,11 @@
+**/target/
+**/node_modules/
+**/dist/
+**/.angular/
+**/data/
+.env
+*.log
+.idea/
+*.iml
+/installed-plugins/
+/backend/plugins/

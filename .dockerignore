@@ -1,0 +1,12 @@
+**/target
+**/node_modules
+**/.angular
+**/dist
+**/data
+.git
+.idea
+.env
+frontend
+docs
+installed-plugins
+backend/plugins
