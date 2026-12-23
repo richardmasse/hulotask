@@ -1,3 +1,5 @@
+# Runs Hulotask from its published images: this file and a .env file are enough (see .env.example).
+# To build the images from the source code, see compose.build.yaml.
 services:
   db:
     image: postgres:17-alpine
@@ -13,9 +15,7 @@ services:
       timeout: 5s
       retries: 20
   backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+    image: rmasse/hulotask-back:${HULOTASK_VERSION:-0.2.0}
     environment:
       SERVER_PORT: 8080
       DATABASE_URL: jdbc:postgresql://db:5432/hulotask
@@ -47,9 +47,9 @@ services:
       db:
         condition: service_healthy
     volumes:
-      # Plugin jars and their <type>.properties settings. Remove ":ro" and set HULOTASK_PLUGINS_UPLOAD to
-      # true to install plugins from the console (the folder must then be writable by user 10001).
-      - ./installed-plugins:/app/plugins:ro
+      # Plugin jars and their <type>.properties settings. To install plugins from the console, set
+      # HULOTASK_PLUGINS_UPLOAD to true (the folder must then be writable by user 10001).
+      - ./installed-plugins:/app/plugins
       # Folders read or written by file transfer tasks (writable by user 10001):
       # - ./files:/data/files
       # SSH keys for shell tasks and file transfers:
@@ -63,23 +63,10 @@ services:
     mem_limit: 1g
     cpus: 2
   frontend:
-    build: ./frontend
+    image: rmasse/hulotask-front:${HULOTASK_VERSION:-0.2.0}
     ports:
       - "127.0.0.1:4200:8080"
     depends_on: [backend]
-  # Example business application publishing @HulotaskJob jobs: docker compose --profile examples up -d
-  billing:
-    profiles: [examples]
-    build:
-      context: .
-      dockerfile: examples/billing-app/Dockerfile
-    environment:
-      HULOTASK_URL: http://backend:8080
-      # Create the token in the console (Agents page) and set HULOTASK_AGENT_TOKEN in .env
-      HULOTASK_AGENT_TOKEN: ${HULOTASK_AGENT_TOKEN:?Create an agent token in the console and set HULOTASK_AGENT_TOKEN in .env}
-    depends_on: [backend]
-    read_only: true
-    tmpfs:
-      - /tmp:size=64m,mode=1777
+
 volumes:
   postgres-data:

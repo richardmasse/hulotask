@@ -35,13 +35,19 @@ Les SuperAdmin gèrent les jetons dans **Applications & jobs > Jetons d’agent*
 
 Les versions précédentes lisaient les jetons dans la variable `HULOTASK_AGENT_TOKENS`. Au premier démarrage après la mise à jour, la migration V7 les importe, hachés, pour que les applications connectées continuent de fonctionner ; ils apparaissent dans la liste comme *importés de la configuration*. La variable est ensuite ignorée et peut être retirée. En développement local, une base neuve reçoit le jeton `local-development-agent-token` pour l’application d’exemple : le supprimer hors développement.
 
-## Lancer l’application d’exemple avec Docker
+## Lancer l’application d’exemple
 
-Le service `billing` (`docker compose --profile examples up -d`) a besoin d’un jeton :
+`examples/billing-app` ne fait pas partie des images Docker. Elle se lance depuis le code source (JDK 21+, Maven 3.9+) et se connecte à Hulotask par l’adresse de la console :
 
 1. Démarrer Hulotask (`docker compose up -d`), se connecter en `admin` et créer un jeton dans **Applications & jobs > Jetons d’agent**.
-2. Le mettre dans `.env` : `HULOTASK_AGENT_TOKEN=hulotask_at_…`.
-3. Lancer `docker compose --profile examples up --build -d`. Ses trois jobs apparaissent dans la palette.
+2. Dans un clone du dépôt, démarrer l’application avec ce jeton. Ses trois jobs apparaissent dans la palette.
+
+   ```powershell
+   $env:HULOTASK_URL = "http://localhost:4200"
+   $env:HULOTASK_AGENT_TOKEN = "hulotask_at_…"
+   mvn install -DskipTests -pl protocol,hulotask-job-spring-boot-starter -am
+   mvn -pl examples/billing-app spring-boot:run
+   ```
 
 ## Jobs et namespaces
 

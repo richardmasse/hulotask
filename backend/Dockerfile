@@ -1,5 +1,6 @@
 # Build context: repository root (multi-module Maven build).
-FROM maven:3.9.9-eclipse-temurin-21 AS build
+# The jar does not depend on the processor: it is built once, on the build machine's own platform.
+FROM --platform=$BUILDPLATFORM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /build
 COPY pom.xml .
 COPY protocol/pom.xml protocol/
@@ -21,7 +22,7 @@ FROM eclipse-temurin:21-jre-jammy
 RUN apt-get update && apt-get install -y --no-install-recommends openssh-client curl && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 10001 hulotask
 WORKDIR /app
-COPY --from=build /build/backend/target/hulotask-0.2.0.jar app.jar
+COPY --from=build /build/backend/target/hulotask-*.jar app.jar
 RUN mkdir plugins
 USER 10001
 EXPOSE 8080

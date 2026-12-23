@@ -321,23 +321,23 @@ footer a:hover{color:var(--white)}
     <ol class="steps">
       <li>
         <div>
-          <h3><span lang="en">Get the code</span><span lang="fr">Récupérer le code</span></h3>
-          <div class="copy"><pre class="code">git clone https://github.com/richardmasse/hulotask.git
-cd hulotask</pre><button type="button" data-copy>Copy</button></div>
+          <h3><span lang="en">Get the two files</span><span lang="fr">Récupérer les deux fichiers</span></h3>
+          <p><span lang="en">In a new folder named <code>hulotask</code>. The images come from Docker Hub: you don't need the source code. In PowerShell, type <code>curl.exe</code> instead of <code>curl</code>.</span><span lang="fr">Dans un nouveau dossier nommé <code>hulotask</code>. Les images viennent de Docker Hub : le code source n’est pas nécessaire. Dans PowerShell, tapez <code>curl.exe</code> au lieu de <code>curl</code>.</span></p>
+          <div class="copy"><pre class="code">curl -fsSLO https://raw.githubusercontent.com/richardmasse/hulotask/main/compose.yaml
+curl -fsSL -o .env https://raw.githubusercontent.com/richardmasse/hulotask/main/.env.example</pre><button type="button" data-copy>Copy</button></div>
         </div>
       </li>
       <li>
         <div>
           <h3><span lang="en">Set your secrets</span><span lang="fr">Définir les secrets</span></h3>
-          <p><span lang="en">Copy the example file and replace every value: API key, admin password, encryption key and database password.</span><span lang="fr">Copiez le fichier d’exemple et remplacez chaque valeur : clé d’API, mot de passe admin, clé de chiffrement et mot de passe de la base.</span></p>
-          <div class="copy"><pre class="code">cp .env.example .env</pre><button type="button" data-copy>Copy</button></div>
+          <p><span lang="en">Open <code>.env</code> and replace every example value: API key, admin password, encryption key and database password.</span><span lang="fr">Ouvrez <code>.env</code> et remplacez chaque valeur d’exemple : clé d’API, mot de passe admin, clé de chiffrement et mot de passe de la base.</span></p>
         </div>
       </li>
       <li>
         <div>
           <h3><span lang="en">Start Hulotask</span><span lang="fr">Démarrer Hulotask</span></h3>
-          <p><span lang="en">To also run the demo application and its three Spring Boot jobs, create an agent token in <em>Applications &amp; jobs</em>, put it in <code>HULOTASK_AGENT_TOKEN</code>, and add <code>--profile examples</code>.</span><span lang="fr">Pour lancer aussi l’application de démonstration et ses trois jobs Spring Boot, créez un jeton d’agent dans <em>Applications &amp; jobs</em>, mettez-le dans <code>HULOTASK_AGENT_TOKEN</code> et ajoutez <code>--profile examples</code>.</span></p>
-          <div class="copy"><pre class="code">docker compose up --build -d</pre><button type="button" data-copy>Copy</button></div>
+          <p><span lang="en">The demo application and its three Spring Boot jobs run from the source code: see <a href="https://github.com/richardmasse/hulotask/blob/main/docs/agents.md#running-the-example-application">Running the example application</a>.</span><span lang="fr">L’application de démonstration et ses trois jobs Spring Boot se lancent depuis le code source : voir <a href="https://github.com/richardmasse/hulotask/blob/main/docs/fr/agents.md#lancer-lapplication-dexemple">Lancer l’application d’exemple</a>.</span></p>
+          <div class="copy"><pre class="code">docker compose up -d</pre><button type="button" data-copy>Copy</button></div>
         </div>
       </li>
       <li>

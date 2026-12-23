@@ -15,7 +15,7 @@ Un plugin est un fichier `.jar` qui ajoute un ou plusieurs types de tâches à H
 | `HULOTASK_PLUGINS_DIR` | `./plugins` (`/app/plugins` dans Docker) | Dossier des plugins |
 | `HULOTASK_PLUGINS_UPLOAD` | `false` | Autorise l’installation et la suppression depuis la console |
 
-Avec Docker Compose, le dossier `installed-plugins/` situé à côté de `compose.yaml` est monté dans le conteneur, en lecture seule. Pour installer depuis la console, retirer `:ro` dans `compose.yaml`, mettre `HULOTASK_PLUGINS_UPLOAD=true` dans `.env` et rendre le dossier accessible en écriture à l’utilisateur 10001.
+Avec Docker Compose, le dossier `installed-plugins/` situé à côté de `compose.yaml` est monté dans le conteneur. Pour installer depuis la console, mettre `HULOTASK_PLUGINS_UPLOAD=true` dans `.env` et rendre le dossier accessible en écriture à l’utilisateur 10001. Sinon, ajouter `:ro` à ce montage dans `compose.yaml` permet de le garder en lecture seule.
 
 Un plugin s’exécute **dans le processus du serveur, avec tous ses droits** : base de données, variables d’environnement, réseau. Le chargeur de classes isolé évite les conflits de bibliothèques, il ne protège pas contre un plugin malveillant. C’est pourquoi l’installation depuis la console est désactivée par défaut. N’installer que des fichiers de confiance.
 

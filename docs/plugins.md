@@ -15,7 +15,7 @@ A plugin is a `.jar` file that adds one or more task types to Hulotask. Its task
 | `HULOTASK_PLUGINS_DIR` | `./plugins` (`/app/plugins` in Docker) | Plugins folder |
 | `HULOTASK_PLUGINS_UPLOAD` | `false` | Allows installing and deleting plugins from the console |
 
-With Docker Compose, the `installed-plugins/` folder next to `compose.yaml` is mounted read-only in the container. To install from the console, remove `:ro` in `compose.yaml`, set `HULOTASK_PLUGINS_UPLOAD=true` in `.env` and make the folder writable by user 10001.
+With Docker Compose, the `installed-plugins/` folder next to `compose.yaml` is mounted in the container. To install from the console, set `HULOTASK_PLUGINS_UPLOAD=true` in `.env` and make the folder writable by user 10001. Otherwise, you can add `:ro` to this mount in `compose.yaml` to make it read-only.
 
 A plugin runs **inside the server process, with all its rights**: database, environment variables, network. The isolated class loader avoids library conflicts; it does not protect against a malicious plugin. That is why installing from the console is off by default. Install only files you trust.
 

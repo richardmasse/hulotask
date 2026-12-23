@@ -71,18 +71,31 @@ développeurs d’apprendre un nouveau langage.
 Prérequis : Docker avec Compose (Docker Desktop en conteneurs Linux sous Windows et macOS).
 
 ```bash
-git clone https://github.com/richardmasse/hulotask.git && cd hulotask
-cp .env.example .env              # PowerShell : Copy-Item .env.example .env
+# Dans un nouveau dossier nommé hulotask. Dans PowerShell, taper curl.exe au lieu de curl.
+curl -fsSLO https://raw.githubusercontent.com/richardmasse/hulotask/main/compose.yaml
+curl -fsSL -o .env https://raw.githubusercontent.com/richardmasse/hulotask/main/.env.example
 # Modifier .env et remplacer chaque secret d’exemple.
-docker compose up --build -d
-# Facultatif : l’application de facturation d’exemple et ses jobs @HulotaskJob. Créer un jeton d’agent dans la console
-# (Applications & jobs > Jetons d’agent), le mettre dans HULOTASK_AGENT_TOKEN de .env, puis :
-docker compose --profile examples up --build -d
+docker compose up -d
 ```
 
 Ouvrir http://localhost:4200 et se connecter en `admin` avec `HULOTASK_ADMIN_PASSWORD`. Les données PostgreSQL sont conservées dans un volume nommé ; le schéma est géré par Flyway.
 
-Les commandes shell s’exécutent **dans le conteneur backend** (agent intégré). L’image contient `ssh` et `curl` ; monter les clés SSH comme indiqué dans `compose.yaml`. Installer tout autre outil dans `backend/Dockerfile`, ou désactiver l’agent intégré (`HULOTASK_BUILTIN_AGENT=false`) et exécuter le code métier dans vos propres applications via le SDK.
+Pour changer de version, mettre la nouvelle dans `HULOTASK_VERSION` de `.env`, puis lancer `docker compose up -d`.
+
+Les commandes shell s’exécutent **dans le conteneur backend** (agent intégré). L’image contient `ssh` et `curl` ; monter les clés SSH comme indiqué dans `compose.yaml`. Pour utiliser un autre outil, l’ajouter dans `backend/Dockerfile` et [construire les images](#construire-les-images), ou désactiver l’agent intégré (`HULOTASK_BUILTIN_AGENT=false`) et exécuter le code métier dans vos propres applications via le SDK.
+
+### Construire les images
+
+Pour lancer vos propres modifications, construire les images depuis le code source :
+
+```bash
+git clone https://github.com/richardmasse/hulotask.git && cd hulotask
+cp .env.example .env              # PowerShell : Copy-Item .env.example .env
+# Modifier .env et remplacer chaque secret d’exemple.
+docker compose -f compose.yaml -f compose.build.yaml up --build -d
+```
+
+L’application de facturation d’exemple ne fait pas partie des images : voir [lancer l’application d’exemple](docs/fr/agents.md#lancer-lapplication-dexemple).
 
 ## Développement local
 

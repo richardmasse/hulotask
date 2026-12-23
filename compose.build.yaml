@@ -1,0 +1,11 @@
+# Builds the images from the source code instead of downloading them from Docker Hub:
+#   docker compose -f compose.yaml -f compose.build.yaml up --build -d
+services:
+  backend:
+    image: hulotask-back:local
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+  frontend:
+    image: hulotask-front:local
+    build: ./frontend

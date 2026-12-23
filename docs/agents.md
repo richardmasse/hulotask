@@ -35,13 +35,19 @@ Super admins manage tokens in **Applications & jobs > Agent tokens** (or with `/
 
 Earlier versions read the tokens from the `HULOTASK_AGENT_TOKENS` variable. On the first start after the upgrade, migration V7 imports them, hashed, so connected applications keep working; they appear in the list as *imported from configuration*. The variable is then ignored and can be removed. In local development, a new database gets the token `local-development-agent-token` for the example application: delete it outside development.
 
-## Running the example application with Docker
+## Running the example application
 
-The `billing` service (`docker compose --profile examples up -d`) needs a token:
+`examples/billing-app` is not part of the Docker images. It runs from the source code (JDK 21+, Maven 3.9+) and connects to Hulotask through the console's address:
 
 1. Start Hulotask (`docker compose up -d`), sign in as `admin` and create a token in **Applications & jobs > Agent tokens**.
-2. Put it in `.env`: `HULOTASK_AGENT_TOKEN=hulotask_at_…`.
-3. Run `docker compose --profile examples up --build -d`. Its three jobs appear in the palette.
+2. In a clone of the repository, start the application with this token. Its three jobs appear in the palette.
+
+   ```powershell
+   $env:HULOTASK_URL = "http://localhost:4200"
+   $env:HULOTASK_AGENT_TOKEN = "hulotask_at_…"
+   mvn install -DskipTests -pl protocol,hulotask-job-spring-boot-starter -am
+   mvn -pl examples/billing-app spring-boot:run
+   ```
 
 ## Jobs and namespaces
 
