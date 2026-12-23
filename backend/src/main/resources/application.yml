@@ -72,7 +72,8 @@ hulotask:
     # Accounts are created at the first sign-in when the person's roles claim holds one of these comma-separated values
     # (app roles or group ids); the highest wins. Otherwise default-role applies: NONE lets in only existing accounts.
     roles-claim: ${HULOTASK_OIDC_ROLES_CLAIM:roles}
-    # admin-values give SUPER_ADMIN; the others give their role on every namespace.
+    # super-admin-values give SUPER_ADMIN; the others give their role on every namespace.
+    super-admin-values: ${HULOTASK_OIDC_SUPER_ADMIN_VALUES:}
     admin-values: ${HULOTASK_OIDC_ADMIN_VALUES:}
     writer-values: ${HULOTASK_OIDC_WRITER_VALUES:}
     run-values: ${HULOTASK_OIDC_RUN_VALUES:}

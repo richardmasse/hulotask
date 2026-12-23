@@ -133,11 +133,13 @@ public class Users {
 
     /**
      * Creates the account of a person signing in with single sign-on: a random password nobody knows, so only SSO (or a reset by an administrator) opens it.
+     * ADMIN is not an account role: it becomes the administrator grant on every namespace.
      */
     public AppUser provision(String username, String displayName, Role role) {
         byte[] bytes = new byte[48];
         random.nextBytes(bytes);
-        return save(new UserRequest(username, displayName, Base64.getUrlEncoder().withoutPadding().encodeToString(bytes), role, true, null), false);
+        Map<String, ResourceGrant> grants = role == Role.ADMIN ? Map.of("*", ResourceGrant.of(Role.ADMIN)) : null;
+        return save(new UserRequest(username, displayName, Base64.getUrlEncoder().withoutPadding().encodeToString(bytes), role == Role.ADMIN ? Role.READER : role, true, grants), false);
     }
 
     public AppUser authenticate(String token) {

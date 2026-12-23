@@ -51,7 +51,7 @@ public class Sso {
 
     private final boolean enabled;
     private final String issuer, clientId, clientSecret, redirectUri, scopes, label, usernameClaim, nameClaim, rolesClaim, postLogin;
-    private final Set<String> adminValues, writerValues, runValues, readerValues, domains;
+    private final Set<String> superAdminValues, adminValues, writerValues, runValues, readerValues, domains;
     private final Role defaultRole;
 
     public Sso(Users users, ObjectMapper json,
@@ -65,6 +65,7 @@ public class Sso {
                @Value("${hulotask.oidc.username-claim}") String usernameClaim,
                @Value("${hulotask.oidc.name-claim}") String nameClaim,
                @Value("${hulotask.oidc.roles-claim}") String rolesClaim,
+               @Value("${hulotask.oidc.super-admin-values}") String superAdminValues,
                @Value("${hulotask.oidc.admin-values}") String adminValues,
                @Value("${hulotask.oidc.writer-values}") String writerValues,
                @Value("${hulotask.oidc.run-values}") String runValues,
@@ -84,12 +85,12 @@ public class Sso {
         this.usernameClaim = usernameClaim.trim();
         this.nameClaim = nameClaim.trim();
         this.rolesClaim = rolesClaim.trim();
+        this.superAdminValues = list(superAdminValues);
         this.adminValues = list(adminValues);
         this.writerValues = list(writerValues);
         this.runValues = list(runValues);
         this.readerValues = list(readerValues);
-        Role configured = Role.valueOf(defaultRole.trim().toUpperCase(Locale.ROOT));
-        this.defaultRole = configured == Role.ADMIN ? Role.SUPER_ADMIN : configured; // ADMIN is the former name of the role
+        this.defaultRole = Role.valueOf(defaultRole.trim().toUpperCase(Locale.ROOT));
         this.domains = list(domains.toLowerCase(Locale.ROOT));
         this.postLogin = postLogin.isBlank() ? "/" : postLogin.trim();
         if (enabled) {
@@ -194,7 +195,8 @@ public class Sso {
         JsonNode node = rolesClaim.isEmpty() ? null : claims.path(rolesClaim);
         if (node != null && node.isArray()) node.forEach(v -> held.add(v.asText()));
         else if (node != null && node.isTextual()) held.addAll(Arrays.asList(node.asText().split("[ ,]+")));
-        if (held.stream().anyMatch(adminValues::contains)) return Role.SUPER_ADMIN;
+        if (held.stream().anyMatch(superAdminValues::contains)) return Role.SUPER_ADMIN;
+        if (held.stream().anyMatch(adminValues::contains)) return Role.ADMIN;
         if (held.stream().anyMatch(writerValues::contains)) return Role.WRITER;
         if (held.stream().anyMatch(runValues::contains)) return Role.RUN;
         if (held.stream().anyMatch(readerValues::contains)) return Role.READER;

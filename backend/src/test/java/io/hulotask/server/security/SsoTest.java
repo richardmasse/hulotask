@@ -67,6 +67,7 @@ class SsoTest {
         registry.add("hulotask.oidc.client-id", () -> "hulotask");
         registry.add("hulotask.oidc.client-secret", () -> "s3cret");
         registry.add("hulotask.oidc.label", () -> "Entra ID");
+        registry.add("hulotask.oidc.super-admin-values", () -> "Hulotask.SuperAdmin");
         registry.add("hulotask.oidc.admin-values", () -> "Hulotask.Admin");
         registry.add("hulotask.oidc.writer-values", () -> "Hulotask.Writer");
         registry.add("hulotask.oidc.run-values", () -> "Hulotask.Run");
@@ -103,7 +104,8 @@ class SsoTest {
 
     @Test void mapsProviderValuesToRoles() {
         java.util.function.Function<String, Role> role = value -> sso.role(json.valueToTree(Map.of("roles", List.of(value, "Hulotask.Run"))));
-        assertThat(role.apply("Hulotask.Admin")).isEqualTo(Role.SUPER_ADMIN);
+        assertThat(role.apply("Hulotask.SuperAdmin")).isEqualTo(Role.SUPER_ADMIN);
+        assertThat(role.apply("Hulotask.Admin")).isEqualTo(Role.ADMIN);
         assertThat(role.apply("Hulotask.Writer")).isEqualTo(Role.WRITER);
         assertThat(role.apply("Other")).isEqualTo(Role.RUN);
     }
@@ -126,6 +128,22 @@ class SsoTest {
         assertThat(lastTokenRequest.get()).contains("client_id=hulotask");
         // The state is single-use.
         assertThat(callback(flow, "good-code")).contains("sso_error=");
+    }
+
+    @Test void separatesSuperAdministratorsFromNamespaceAdministrators() throws Exception {
+        String suffix = "." + UUID.randomUUID().toString().substring(0, 8) + "@acme.com";
+        Flow flow = start();
+        claims.set(token(flow.nonce(), "admin" + suffix, List.of("Hulotask.Admin")));
+        assertThat(callback(flow, "good-code")).isEqualTo("/");
+        AppUser admin = users.repository.findById("admin" + suffix).orElseThrow();
+        assertThat(admin.role).isNotEqualTo(Role.SUPER_ADMIN);
+        assertThat(Access.canAdminNamespace(admin, "default")).isTrue();
+        assertThat(Access.allows(admin, "default.any", true, Role.RUN)).isTrue();
+
+        flow = start();
+        claims.set(token(flow.nonce(), "root" + suffix, List.of("Hulotask.Admin", "Hulotask.SuperAdmin")));
+        assertThat(callback(flow, "good-code")).isEqualTo("/");
+        assertThat(users.repository.findById("root" + suffix).orElseThrow().role).isEqualTo(Role.SUPER_ADMIN);
     }
 
     @Test void existingAccountSignsInWithoutRole() throws Exception {

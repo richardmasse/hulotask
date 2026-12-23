@@ -20,24 +20,26 @@ When SSO is enabled, the home screen and the sign-in dialog offer **Sign in with
 | `HULOTASK_OIDC_USERNAME_CLAIM` | `preferred_username` | Claim giving the Hulotask user name (falls back to `email`). It is lowercased. |
 | `HULOTASK_OIDC_NAME_CLAIM` | `name` | Claim giving the display name. |
 | `HULOTASK_OIDC_ROLES_CLAIM` | `roles` | Claim holding app roles or groups (`groups`…). |
-| `HULOTASK_OIDC_ADMIN_VALUES` | | Values of that claim that give the SuperAdmin role (comma separated). |
+| `HULOTASK_OIDC_SUPER_ADMIN_VALUES` | | Values of that claim that give the SuperAdmin role (comma separated). |
+| `HULOTASK_OIDC_ADMIN_VALUES` | | Values that give the Administrator role on every namespace (workflows and executions, but not users, namespaces or schedules). |
 | `HULOTASK_OIDC_WRITER_VALUES` | | Values that give the Writer role on every workflow. |
 | `HULOTASK_OIDC_RUN_VALUES` | | Values that give Reader on workflows and Runner on executions. |
 | `HULOTASK_OIDC_READER_VALUES` | | Values that give the Reader role. |
-| `HULOTASK_OIDC_DEFAULT_ROLE` | `NONE` | Role of everyone else: `READER`, `RUN`, `WRITER`, `SUPER_ADMIN` or `NONE`. `NONE`: only people who already have a Hulotask account or one of the values above get in. |
+| `HULOTASK_OIDC_DEFAULT_ROLE` | `NONE` | Role of everyone else: `READER`, `RUN`, `WRITER`, `ADMIN`, `SUPER_ADMIN` or `NONE`. `NONE`: only people who already have a Hulotask account or one of the values above get in. |
 | `HULOTASK_OIDC_ALLOWED_DOMAINS` | | Allowed e-mail domains (e.g. `acme.com`), useful with Google. |
 | `HULOTASK_OIDC_POST_LOGIN_URL` | `/` | Console page opened after sign-in. |
 
 ## Accounts and roles
 
 - If a Hulotask account already has the person's user name (for example `jane.doe@acme.com`), they sign in to it with its current roles and scopes. A disabled account is still refused.
-- Otherwise an account is created at the first sign-in when a role applies (the highest of SuperAdmin, Writer, Runner, Reader, else `HULOTASK_OIDC_DEFAULT_ROLE`). It gets that role on every workflow; a SuperAdmin can then narrow its scopes in **User management**. Its password is random and unknown: only SSO opens it, unless a SuperAdmin gives it one.
+- Otherwise an account is created at the first sign-in when a role applies (the highest of SuperAdmin, Administrator, Writer, Runner, Reader, else `HULOTASK_OIDC_DEFAULT_ROLE`). It gets that role on every workflow; a SuperAdmin can then narrow its scopes in **User management**. Its password is random and unknown: only SSO opens it, unless a SuperAdmin gives it one.
 - The role is applied only when the account is created; later group changes at the provider do not modify an existing account.
+- **Upgrading**: `HULOTASK_OIDC_ADMIN_VALUES` and `HULOTASK_OIDC_DEFAULT_ROLE=ADMIN` used to give SuperAdmin and now give Administrator. Use `HULOTASK_OIDC_SUPER_ADMIN_VALUES` (or `SUPER_ADMIN`) to keep creating SuperAdmin accounts. Existing accounts keep their role.
 - Hulotask user names accept `@`, so an account can be an e-mail address.
 
 ## Examples
 
-**Microsoft Entra ID**: register an application (Web platform) with the redirect URI `https://hulotask.acme.com/api/auth/sso/callback`, create a client secret and, if you want, the app roles `Hulotask.Admin`, `Hulotask.Writer`, `Hulotask.Run`, `Hulotask.Reader` assigned to users or groups.
+**Microsoft Entra ID**: register an application (Web platform) with the redirect URI `https://hulotask.acme.com/api/auth/sso/callback`, create a client secret and, if you want, the app roles `Hulotask.SuperAdmin`, `Hulotask.Admin`, `Hulotask.Writer`, `Hulotask.Run`, `Hulotask.Reader` assigned to users or groups.
 
 ```
 HULOTASK_OIDC_ENABLED=true
@@ -46,6 +48,7 @@ HULOTASK_OIDC_CLIENT_ID=<application-id>
 HULOTASK_OIDC_CLIENT_SECRET=<secret>
 HULOTASK_OIDC_REDIRECT_URI=https://hulotask.acme.com/api/auth/sso/callback
 HULOTASK_OIDC_LABEL=Microsoft
+HULOTASK_OIDC_SUPER_ADMIN_VALUES=Hulotask.SuperAdmin
 HULOTASK_OIDC_ADMIN_VALUES=Hulotask.Admin
 HULOTASK_OIDC_WRITER_VALUES=Hulotask.Writer
 HULOTASK_OIDC_RUN_VALUES=Hulotask.Run

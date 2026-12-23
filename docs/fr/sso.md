@@ -20,24 +20,26 @@ Quand le SSO est activé, l'écran d'accueil et la fenêtre de connexion propose
 | `HULOTASK_OIDC_USERNAME_CLAIM` | `preferred_username` | Claim donnant l'identifiant Hulotask (à défaut : `email`). Il est mis en minuscules. |
 | `HULOTASK_OIDC_NAME_CLAIM` | `name` | Claim donnant le nom affiché. |
 | `HULOTASK_OIDC_ROLES_CLAIM` | `roles` | Claim contenant les rôles d'application ou les groupes (`groups`…). |
-| `HULOTASK_OIDC_ADMIN_VALUES` | | Valeurs de ce claim qui donnent le rôle SuperAdmin (séparées par des virgules). |
+| `HULOTASK_OIDC_SUPER_ADMIN_VALUES` | | Valeurs de ce claim qui donnent le rôle SuperAdmin (séparées par des virgules). |
+| `HULOTASK_OIDC_ADMIN_VALUES` | | Valeurs qui donnent le rôle Administrateur sur tous les namespaces (workflows et exécutions, mais pas les utilisateurs, les namespaces ni les planifications). |
 | `HULOTASK_OIDC_WRITER_VALUES` | | Valeurs qui donnent le rôle Rédacteur sur tous les workflows. |
 | `HULOTASK_OIDC_RUN_VALUES` | | Valeurs qui donnent Lecteur sur les workflows et Exécutant sur les exécutions. |
 | `HULOTASK_OIDC_READER_VALUES` | | Valeurs qui donnent le rôle Lecteur. |
-| `HULOTASK_OIDC_DEFAULT_ROLE` | `NONE` | Rôle des autres personnes : `READER`, `RUN`, `WRITER`, `SUPER_ADMIN` ou `NONE`. `NONE` : seules les personnes ayant déjà un compte Hulotask ou une valeur ci-dessus entrent. |
+| `HULOTASK_OIDC_DEFAULT_ROLE` | `NONE` | Rôle des autres personnes : `READER`, `RUN`, `WRITER`, `ADMIN`, `SUPER_ADMIN` ou `NONE`. `NONE` : seules les personnes ayant déjà un compte Hulotask ou une valeur ci-dessus entrent. |
 | `HULOTASK_OIDC_ALLOWED_DOMAINS` | | Domaines d'e-mail autorisés (ex. `acme.com`), utile avec Google. |
 | `HULOTASK_OIDC_POST_LOGIN_URL` | `/` | Page de la console ouverte après la connexion. |
 
 ## Comptes et rôles
 
 - Si un compte Hulotask porte déjà l'identifiant de la personne (par exemple `jane.doe@acme.com`), elle s'y connecte avec ses rôles et portées actuels. Un compte désactivé reste refusé.
-- Sinon, un compte est créé à la première connexion si un rôle s'applique (le plus élevé parmi SuperAdmin, Rédacteur, Exécutant, Lecteur, sinon `HULOTASK_OIDC_DEFAULT_ROLE`). Il reçoit ce rôle sur tous les workflows ; un SuperAdmin peut ensuite restreindre ses portées dans **Gestion des utilisateurs**. Son mot de passe est aléatoire et inconnu : seul le SSO l'ouvre, sauf si un SuperAdmin lui en donne un.
+- Sinon, un compte est créé à la première connexion si un rôle s'applique (le plus élevé parmi SuperAdmin, Administrateur, Rédacteur, Exécutant, Lecteur, sinon `HULOTASK_OIDC_DEFAULT_ROLE`). Il reçoit ce rôle sur tous les workflows ; un SuperAdmin peut ensuite restreindre ses portées dans **Gestion des utilisateurs**. Son mot de passe est aléatoire et inconnu : seul le SSO l'ouvre, sauf si un SuperAdmin lui en donne un.
 - Le rôle n'est appliqué qu'à la création du compte ; les changements de groupes ultérieurs chez le fournisseur ne modifient pas un compte existant.
+- **Mise à jour** : `HULOTASK_OIDC_ADMIN_VALUES` et `HULOTASK_OIDC_DEFAULT_ROLE=ADMIN` donnaient SuperAdmin et donnent maintenant Administrateur. Utiliser `HULOTASK_OIDC_SUPER_ADMIN_VALUES` (ou `SUPER_ADMIN`) pour continuer à créer des comptes SuperAdmin. Les comptes existants gardent leur rôle.
 - Les identifiants Hulotask acceptent `@`, pour qu'un compte puisse porter une adresse e-mail.
 
 ## Exemples
 
-**Microsoft Entra ID** : enregistrer une application (type Web) avec l'URI de redirection `https://hulotask.acme.com/api/auth/sso/callback`, créer un secret client, et éventuellement des rôles d'application `Hulotask.Admin`, `Hulotask.Writer`, `Hulotask.Run`, `Hulotask.Reader` attribués aux utilisateurs ou groupes.
+**Microsoft Entra ID** : enregistrer une application (type Web) avec l'URI de redirection `https://hulotask.acme.com/api/auth/sso/callback`, créer un secret client, et éventuellement des rôles d'application `Hulotask.SuperAdmin`, `Hulotask.Admin`, `Hulotask.Writer`, `Hulotask.Run`, `Hulotask.Reader` attribués aux utilisateurs ou groupes.
 
 ```
 HULOTASK_OIDC_ENABLED=true
@@ -46,6 +48,7 @@ HULOTASK_OIDC_CLIENT_ID=<application-id>
 HULOTASK_OIDC_CLIENT_SECRET=<secret>
 HULOTASK_OIDC_REDIRECT_URI=https://hulotask.acme.com/api/auth/sso/callback
 HULOTASK_OIDC_LABEL=Microsoft
+HULOTASK_OIDC_SUPER_ADMIN_VALUES=Hulotask.SuperAdmin
 HULOTASK_OIDC_ADMIN_VALUES=Hulotask.Admin
 HULOTASK_OIDC_WRITER_VALUES=Hulotask.Writer
 HULOTASK_OIDC_RUN_VALUES=Hulotask.Run
