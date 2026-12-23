@@ -44,7 +44,7 @@ Un plugin peut demander un mot de passe dans son formulaire. Le serveur le chiff
 ```powershell
 mvn -pl plugins/file-transfer-plugin -am package
 New-Item -ItemType Directory -Force installed-plugins
-Copy-Item plugins/file-transfer-plugin/target/file-transfer-plugin-0.2.0.jar installed-plugins/
+Copy-Item plugins/file-transfer-plugin/target/file-transfer-plugin-0.3.0.jar installed-plugins/
 ```
 
 La source et la destination sont chacune un dossier (`file`) ou un serveur `sftp` : tous les sens sont possibles.
@@ -102,7 +102,7 @@ accept-unknown-hosts=false
 ```powershell
 mvn -pl plugins/sqlserver-agent-plugin -am package
 New-Item -ItemType Directory -Force installed-plugins
-Copy-Item plugins/sqlserver-agent-plugin/target/sqlserver-agent-plugin-0.2.0.jar installed-plugins/
+Copy-Item plugins/sqlserver-agent-plugin/target/sqlserver-agent-plugin-0.3.0.jar installed-plugins/
 ```
 
 `installed-plugins/sqlserver-agent.properties` (avec Docker Compose) :

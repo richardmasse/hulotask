@@ -27,7 +27,7 @@ When SSO is enabled, the home screen and the sign-in dialog offer **Sign in with
 | `HULOTASK_OIDC_READER_VALUES` | | Values that give the Reader role. |
 | `HULOTASK_OIDC_DEFAULT_ROLE` | `NONE` | Role of everyone else: `READER`, `RUN`, `WRITER`, `ADMIN`, `SUPER_ADMIN` or `NONE`. `NONE`: only people who already have a Hulotask account or one of the values above get in. |
 | `HULOTASK_OIDC_ALLOWED_DOMAINS` | | Allowed e-mail domains (e.g. `acme.com`), useful with Google. |
-| `HULOTASK_OIDC_POST_LOGIN_URL` | `/` | Console page opened after sign-in. |
+| `HULOTASK_OIDC_POST_LOGIN_URL` | `/` | Console page opened after sign-in. When Hulotask is published under a path, that path: `/hulotask/`. |
 
 ## Accounts and roles
 

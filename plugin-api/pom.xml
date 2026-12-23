@@ -5,7 +5,7 @@
   <parent>
     <groupId>io.hulotask</groupId>
     <artifactId>hulotask-parent</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
   </parent>
   <artifactId>hulotask-plugin-api</artifactId>
   <name>Hulotask plugin API</name>

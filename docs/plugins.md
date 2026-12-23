@@ -44,7 +44,7 @@ A plugin can ask for a password in its form. The server encrypts it (AES-256-GCM
 ```powershell
 mvn -pl plugins/file-transfer-plugin -am package
 New-Item -ItemType Directory -Force installed-plugins
-Copy-Item plugins/file-transfer-plugin/target/file-transfer-plugin-0.2.0.jar installed-plugins/
+Copy-Item plugins/file-transfer-plugin/target/file-transfer-plugin-0.3.0.jar installed-plugins/
 ```
 
 The source and the destination are each a folder (`file`) or an `sftp` server: every direction works.
@@ -102,7 +102,7 @@ accept-unknown-hosts=false
 ```powershell
 mvn -pl plugins/sqlserver-agent-plugin -am package
 New-Item -ItemType Directory -Force installed-plugins
-Copy-Item plugins/sqlserver-agent-plugin/target/sqlserver-agent-plugin-0.2.0.jar installed-plugins/
+Copy-Item plugins/sqlserver-agent-plugin/target/sqlserver-agent-plugin-0.3.0.jar installed-plugins/
 ```
 
 `installed-plugins/sqlserver-agent.properties` (with Docker Compose):

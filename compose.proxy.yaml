@@ -1,0 +1,16 @@
+# Publishes Hulotask behind a reverse proxy (Apache, Nginx...) that runs in its own Docker Compose project:
+#   docker compose -f compose.yaml -f compose.proxy.yaml up -d
+# The proxy reaches the console at http://hulotask-front:8080 through a Docker network shared by both projects.
+# Create it once if it does not exist yet: docker network create proxy
+# Proxy configuration: see docs/reverse-proxy.md.
+services:
+  frontend:
+    networks:
+      default:
+      proxy:
+        aliases: [hulotask-front]
+
+networks:
+  proxy:
+    external: true
+    name: ${HULOTASK_PROXY_NETWORK:-proxy}

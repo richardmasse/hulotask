@@ -1,4 +1,5 @@
 # Runs Hulotask from its published images: this file and a .env file are enough (see .env.example).
+# To publish it behind a reverse proxy, see compose.proxy.yaml.
 # To build the images from the source code, see compose.build.yaml.
 services:
   db:
@@ -15,8 +16,9 @@ services:
       timeout: 5s
       retries: 20
   backend:
-    image: rmasse/hulotask-back:${HULOTASK_VERSION:-0.2.0}
+    image: rmasse/hulotask-back:${HULOTASK_VERSION:-0.3.0}
     environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: native
       SERVER_PORT: 8080
       DATABASE_URL: jdbc:postgresql://db:5432/hulotask
       DATABASE_USER: hulotask
@@ -33,6 +35,7 @@ services:
       HULOTASK_OIDC_CLIENT_ID: ${HULOTASK_OIDC_CLIENT_ID:-}
       HULOTASK_OIDC_CLIENT_SECRET: ${HULOTASK_OIDC_CLIENT_SECRET:-}
       HULOTASK_OIDC_REDIRECT_URI: ${HULOTASK_OIDC_REDIRECT_URI:-}
+      HULOTASK_OIDC_POST_LOGIN_URL: ${HULOTASK_OIDC_POST_LOGIN_URL:-/}
       HULOTASK_OIDC_LABEL: ${HULOTASK_OIDC_LABEL:-SSO}
       HULOTASK_OIDC_USERNAME_CLAIM: ${HULOTASK_OIDC_USERNAME_CLAIM:-preferred_username}
       HULOTASK_OIDC_ROLES_CLAIM: ${HULOTASK_OIDC_ROLES_CLAIM:-roles}
@@ -63,7 +66,7 @@ services:
     mem_limit: 1g
     cpus: 2
   frontend:
-    image: rmasse/hulotask-front:${HULOTASK_VERSION:-0.2.0}
+    image: rmasse/hulotask-front:${HULOTASK_VERSION:-0.3.0}
     ports:
       - "127.0.0.1:4200:8080"
     depends_on: [backend]

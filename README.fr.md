@@ -84,6 +84,15 @@ Pour changer de version, mettre la nouvelle dans `HULOTASK_VERSION` de `.env`, p
 
 Les commandes shell s’exécutent **dans le conteneur backend** (agent intégré). L’image contient `ssh` et `curl` ; monter les clés SSH comme indiqué dans `compose.yaml`. Pour utiliser un autre outil, l’ajouter dans `backend/Dockerfile` et [construire les images](#construire-les-images), ou désactiver l’agent intégré (`HULOTASK_BUILTIN_AGENT=false`) et exécuter le code métier dans vos propres applications via le SDK.
 
+### En local ou derrière un proxy
+
+| Utilisation | Commande |
+|---|---|
+| En local, http://localhost:4200 | `docker compose up -d` |
+| Derrière un reverse proxy, par exemple `https://apps.example.com/hulotask/` | `docker compose -f compose.yaml -f compose.proxy.yaml up -d` |
+
+La seconde demande aussi [`compose.proxy.yaml`](compose.proxy.yaml), un réseau partagé avec le proxy et quelques lignes de configuration Apache ou Nginx : voir [derrière un reverse proxy](docs/fr/reverse-proxy.md).
+
 ### Construire les images
 
 Pour lancer vos propres modifications, construire les images depuis le code source :
@@ -122,7 +131,7 @@ Ouvrir http://localhost:4200 et se connecter en `admin` / `local-development-key
 <dependency>
   <groupId>io.hulotask</groupId>
   <artifactId>hulotask-job-spring-boot-starter</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 
@@ -180,7 +189,7 @@ Deux plugins sont déjà fournis, prêts à construire et à installer. Leurs so
 ```powershell
 mvn -pl plugins/file-transfer-plugin,plugins/sqlserver-agent-plugin -am package
 New-Item -ItemType Directory -Force installed-plugins
-Copy-Item plugins/file-transfer-plugin/target/file-transfer-plugin-0.2.0.jar, plugins/sqlserver-agent-plugin/target/sqlserver-agent-plugin-0.2.0.jar installed-plugins/
+Copy-Item plugins/file-transfer-plugin/target/file-transfer-plugin-0.3.0.jar, plugins/sqlserver-agent-plugin/target/sqlserver-agent-plugin-0.3.0.jar installed-plugins/
 ```
 
 `installed-plugins/` est le dossier que Docker Compose monte dans le serveur (`backend/plugins/` en développement local). Ouvrir ensuite **Plugins** dans la console et cliquer sur **Recharger** : aucun redémarrage n’est nécessaire. Réglages, exemples et écriture de votre propre plugin : [docs/fr/plugins.md](docs/fr/plugins.md).
@@ -312,6 +321,7 @@ Chaque page existe en français et en anglais.
 - [Applications, jobs et jetons d’agent](docs/fr/agents.md)
 - [Utilisateurs, noms et designer](docs/fr/users-tasks-designer.md)
 - [Connexion SSO (OpenID Connect)](docs/fr/sso.md)
+- [Derrière un reverse proxy](docs/fr/reverse-proxy.md)
 - [Namespaces](docs/fr/namespaces.md)
 - [Planifications, frise et designer](docs/fr/scheduling-timeline-designer.md)
 - [Plugins](docs/fr/plugins.md) : transfert de fichiers, SQL Server Agent, écrire le vôtre

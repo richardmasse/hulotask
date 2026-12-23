@@ -169,6 +169,8 @@ export class App implements OnInit, OnDestroy {
   private timer?: ReturnType<typeof setInterval>;
   private stream?: EventSource;
   private detailStream?: EventSource;
+  private streamLost = false;
+  private refreshError = '';
   private pending = new Set<string>();
   private pendingTimer?: ReturnType<typeof setTimeout>;
   private validateTimer?: ReturnType<typeof setTimeout>;
@@ -248,7 +250,7 @@ export class App implements OnInit, OnDestroy {
     const form = body instanceof FormData; // the browser sets the multipart content type
     const headers: Record<string, string> = {...(form ? {} : {'Content-Type': 'application/json'}), 'X-Requested-With': 'hulotask-console'};
     if (this.key) headers['X-API-Key'] = this.key;
-    const response = await fetch('/api' + path, {method, headers, credentials: 'same-origin', ...(body === undefined ? {} : {body: form ? body : JSON.stringify(body)})});
+    const response = await fetch('api' + path, {method, headers, credentials: 'same-origin', ...(body === undefined ? {} : {body: form ? body : JSON.stringify(body)})});
     const payload = response.status === 204 ? null : await response.json().catch(() => null);
     if (!response.ok) throw new ApiError(payload?.message || 'Request failed (' + response.status + ')', response.status, payload);
     return payload as T;
@@ -258,13 +260,23 @@ export class App implements OnInit, OnDestroy {
   private openStream() {
     this.stream?.close();
     if (this.key || typeof EventSource === 'undefined') { this.live.set(false); return; }
-    const stream = new EventSource('/api/stream');
-    stream.onopen = () => this.live.set(true);
-    stream.onerror = () => this.live.set(false);
+    const stream = new EventSource('api/stream');
+    stream.onopen = () => {
+      this.live.set(true);
+      if (this.streamLost) { this.streamLost = false; void this.refresh(); } // events sent meanwhile are lost
+    };
+    stream.onerror = () => { this.live.set(false); this.streamLost = true; };
     for (const kind of ['execution', 'task', 'workflow', 'catalog', 'namespace']) {
       stream.addEventListener(kind, event => this.onEvent(JSON.parse((event as MessageEvent).data)));
     }
     this.stream = stream;
+  }
+
+  /** The browser gives up on a stream answered by an HTTP error (502 while the server restarts): open it again. */
+  private reopenStreams() {
+    const run = this.selected();
+    if (run && this.detailStream?.readyState === EventSource.CLOSED) this.openDetailStream(run.id);
+    if (this.stream?.readyState === EventSource.CLOSED) this.openStream();
   }
 
   private onEvent(event: StreamEvent) {
@@ -297,7 +309,7 @@ export class App implements OnInit, OnDestroy {
     this.detailStream?.close();
     this.detailStream = undefined;
     if (this.key || typeof EventSource === 'undefined') return;
-    const stream = new EventSource('/api/stream?execution=' + encodeURIComponent(id));
+    const stream = new EventSource('api/stream?execution=' + encodeURIComponent(id));
     stream.addEventListener('log', event => {
       const data: StreamEvent = JSON.parse((event as MessageEvent).data);
       this.taskRuns.update(list => list.map(t => t.id === data.taskRunId ? {...t, logs: t.logs + (data.chunk || '')} : t));
@@ -352,10 +364,15 @@ export class App implements OnInit, OnDestroy {
       if (this.view() === 'workflows' || this.view() === 'executions' || !this.timelineFrom) await this.loadTimeline();
       if (this.view() === 'agents') await this.loadAgents();
       if (this.selected()) await this.refreshDetail();
+      if (this.refreshError && this.error() === this.refreshError) this.error.set('');
+      this.refreshError = '';
+      this.reopenStreams();
     } catch (e) {
-      this.connected.set(false);
+      // Only an ended session stops the updates: after any other failure (server restart, network) the poll tries again.
+      if (e instanceof ApiError && e.status === 401) this.connected.set(false);
       if (throwError) throw e;
-      this.error.set(e instanceof Error ? e.message : String(e));
+      this.refreshError = e instanceof Error ? e.message : String(e);
+      this.error.set(this.refreshError);
     } finally {
       this.polling = false;
     }
@@ -374,7 +391,7 @@ export class App implements OnInit, OnDestroy {
   }
 
   /** Leaves the console for the identity provider, which sends the browser back signed in. */
-  ssoLogin() { this.busy.set(true); if (location.hash) sessionStorage.setItem(ROUTE_KEY, location.hash); location.href = '/api/auth/sso/login'; }
+  ssoLogin() { this.busy.set(true); if (location.hash) sessionStorage.setItem(ROUTE_KEY, location.hash); location.href = 'api/auth/sso/login'; }
 
   /** Opens the page named by the address the console was loaded with, once its data can be read. */
   private async applyRoute() {

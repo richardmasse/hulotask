@@ -83,6 +83,15 @@ To upgrade, set `HULOTASK_VERSION` in `.env` to the new version, then run `docke
 
 Shell commands run **inside the backend container** (built-in agent). The image contains `ssh` and `curl`; mount SSH keys as shown in `compose.yaml`. To use another tool, add it to `backend/Dockerfile` and [build the images](#building-the-images), or disable the built-in agent (`HULOTASK_BUILTIN_AGENT=false`) and run business code in your own applications through the SDK.
 
+### Local or behind a proxy
+
+| Use | Command |
+|---|---|
+| Local, http://localhost:4200 | `docker compose up -d` |
+| Behind a reverse proxy, e.g. `https://apps.example.com/hulotask/` | `docker compose -f compose.yaml -f compose.proxy.yaml up -d` |
+
+The second one also needs [`compose.proxy.yaml`](compose.proxy.yaml), a network shared with the proxy and a few lines of Apache or Nginx configuration: see [behind a reverse proxy](docs/reverse-proxy.md).
+
 ### Building the images
 
 To run your own changes, build the images from the source code:
@@ -121,7 +130,7 @@ Open http://localhost:4200 and sign in as `admin` / `local-development-key`. On 
 <dependency>
   <groupId>io.hulotask</groupId>
   <artifactId>hulotask-job-spring-boot-starter</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 
@@ -179,7 +188,7 @@ Two plugins are already provided, ready to build and install. Their sources are 
 ```powershell
 mvn -pl plugins/file-transfer-plugin,plugins/sqlserver-agent-plugin -am package
 New-Item -ItemType Directory -Force installed-plugins
-Copy-Item plugins/file-transfer-plugin/target/file-transfer-plugin-0.2.0.jar, plugins/sqlserver-agent-plugin/target/sqlserver-agent-plugin-0.2.0.jar installed-plugins/
+Copy-Item plugins/file-transfer-plugin/target/file-transfer-plugin-0.3.0.jar, plugins/sqlserver-agent-plugin/target/sqlserver-agent-plugin-0.3.0.jar installed-plugins/
 ```
 
 `installed-plugins/` is the folder Docker Compose mounts in the server (`backend/plugins/` in local development). Then open **Plugins** in the console and click **Reload**: no restart is needed. Settings, examples and how to write your own plugin are in [docs/plugins.md](docs/plugins.md).
@@ -311,6 +320,7 @@ Every page exists in English and in French ([`docs/fr`](docs/fr)).
 - [Applications, jobs and agent tokens](docs/agents.md)
 - [Users, names and designer](docs/users-tasks-designer.md)
 - [Single sign-on (OpenID Connect)](docs/sso.md)
+- [Behind a reverse proxy](docs/reverse-proxy.md)
 - [Namespaces](docs/namespaces.md)
 - [Schedules, timeline and designer](docs/scheduling-timeline-designer.md)
 - [Plugins](docs/plugins.md): file transfer, SQL Server Agent, writing your own

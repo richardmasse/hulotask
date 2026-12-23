@@ -14,6 +14,6 @@ RUN mvn -B -pl examples/billing-app -am package -DskipTests
 FROM eclipse-temurin:21-jre-jammy
 RUN useradd --create-home --uid 10001 app
 WORKDIR /app
-COPY --from=build /build/examples/billing-app/target/billing-app-0.2.0.jar app.jar
+COPY --from=build /build/examples/billing-app/target/billing-app-0.3.0.jar app.jar
 USER 10001
 ENTRYPOINT ["java", "-jar", "app.jar"]

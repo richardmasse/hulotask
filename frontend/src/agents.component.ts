@@ -58,7 +58,7 @@ import {TranslatePipe} from './i18n';
 <pre>&lt;dependency&gt;
   &lt;groupId&gt;io.hulotask&lt;/groupId&gt;
   &lt;artifactId&gt;hulotask-job-spring-boot-starter&lt;/artifactId&gt;
-  &lt;version&gt;0.2.0&lt;/version&gt;
+  &lt;version&gt;0.3.0&lt;/version&gt;
 &lt;/dependency&gt;</pre></div>
     <div><span>2</span><h4>{{ 'agents.step2' | t }}</h4>
 <pre>hulotask:
