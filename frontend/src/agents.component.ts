@@ -56,7 +56,7 @@ import {TranslatePipe} from './i18n';
   <div class="ag-steps">
     <div><span>1</span><h4>{{ 'agents.step1' | t }}</h4>
 <pre>&lt;dependency&gt;
-  &lt;groupId&gt;io.hulotask&lt;/groupId&gt;
+  &lt;groupId&gt;io.github.richardmasse&lt;/groupId&gt;
   &lt;artifactId&gt;hulotask-job-spring-boot-starter&lt;/artifactId&gt;
   &lt;version&gt;0.3.0&lt;/version&gt;
 &lt;/dependency&gt;</pre></div>

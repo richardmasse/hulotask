@@ -3,7 +3,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.hulotask</groupId>
+    <groupId>io.github.richardmasse</groupId>
     <artifactId>hulotask-parent</artifactId>
     <version>0.3.0</version>
     <relativePath>../../pom.xml</relativePath>
@@ -12,7 +12,7 @@
   <name>Example plugin: SQL Server Agent jobs</name>
   <dependencies>
     <!-- Provided by the server: never bundle it. -->
-    <dependency><groupId>io.hulotask</groupId><artifactId>hulotask-plugin-api</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>io.github.richardmasse</groupId><artifactId>hulotask-plugin-api</artifactId><scope>provided</scope></dependency>
     <dependency><groupId>com.microsoft.sqlserver</groupId><artifactId>mssql-jdbc</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
   </dependencies>

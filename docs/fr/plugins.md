@@ -153,7 +153,7 @@ GRANT SELECT ON dbo.sysjobactivity TO hulotask;
 
 ## Écrire un plugin
 
-Ajouter la dépendance `io.hulotask:hulotask-plugin-api` avec la portée `provided`, implémenter `io.hulotask.plugin.HulotaskPlugin`, puis inscrire la classe dans `META-INF/services/io.hulotask.plugin.HulotaskPlugin`. Le jar doit embarquer ses autres bibliothèques : un plugin ne voit que le JDK et cette API.
+Ajouter la dépendance `io.github.richardmasse:hulotask-plugin-api` avec la portée `provided`, implémenter `io.hulotask.plugin.HulotaskPlugin`, puis inscrire la classe dans `META-INF/services/io.hulotask.plugin.HulotaskPlugin`. Le jar doit embarquer ses autres bibliothèques : un plugin ne voit que le JDK et cette API.
 
 - `label()` est le nom affiché et `description()` le texte gris sous ce nom. Le type découle du nom (« SQL Server Agent » donne `sql-server-agent`) ; redéfinir `type()` seulement pour conserver un type déjà utilisé, comme le fait l’exemple.
 - `schema()` est un schéma JSON qui produit le formulaire. `"x-widget": "password"` masque un champ et le fait chiffrer ; `"x-visible-when": {"type": "sftp"}` ne l’affiche que si le champ voisin a cette valeur ; `"x-labels"` donne les libellés d’une énumération.

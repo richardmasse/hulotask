@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project child.project.url.inherit.append.path="false"
+         xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
@@ -9,11 +10,37 @@
     <relativePath/>
   </parent>
 
-  <groupId>io.hulotask</groupId>
+  <groupId>io.github.richardmasse</groupId>
   <artifactId>hulotask-parent</artifactId>
   <version>0.3.0</version>
   <packaging>pom</packaging>
   <name>Hulotask</name>
+  <description>Parent of the Hulotask modules: job scheduler, Spring Boot job starter and plugin API.</description>
+  <url>https://github.com/richardmasse/hulotask</url>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>richardmasse</id>
+      <name>Richard Masse</name>
+      <url>https://github.com/richardmasse</url>
+    </developer>
+  </developers>
+
+  <scm child.scm.connection.inherit.append.path="false"
+       child.scm.developerConnection.inherit.append.path="false"
+       child.scm.url.inherit.append.path="false">
+    <connection>scm:git:https://github.com/richardmasse/hulotask.git</connection>
+    <developerConnection>scm:git:https://github.com/richardmasse/hulotask.git</developerConnection>
+    <url>https://github.com/richardmasse/hulotask</url>
+  </scm>
 
   <properties>
     <java.version>21</java.version>
@@ -32,20 +59,88 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>io.hulotask</groupId>
+        <groupId>io.github.richardmasse</groupId>
         <artifactId>hulotask-protocol</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.hulotask</groupId>
+        <groupId>io.github.richardmasse</groupId>
         <artifactId>hulotask-plugin-api</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.hulotask</groupId>
+        <groupId>io.github.richardmasse</groupId>
         <artifactId>hulotask-job-spring-boot-starter</artifactId>
         <version>${project.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
+
+  <profiles>
+    <!--
+      Publishing to Maven Central. Ordinary builds do not use this profile, so they need no GPG key.
+      mvn deploy -Prelease -pl protocol,hulotask-job-spring-boot-starter -am
+      The upload then waits for a manual "Publish" on https://central.sonatype.com. A published version is permanent.
+      Needs a GPG key and a Central token in settings.xml, under the server id "central".
+    -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals><goal>jar-no-fork</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <configuration>
+              <doclint>none</doclint>
+            </configuration>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals><goal>jar</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>3.2.8</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals><goal>sign</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>false</autoPublish>
+              <!-- Applications and plugins are not libraries: never send them to Central. -->
+              <excludeArtifacts>
+                <excludeArtifact>hulotask</excludeArtifact>
+                <excludeArtifact>billing-app</excludeArtifact>
+                <excludeArtifact>sqlserver-agent-plugin</excludeArtifact>
+                <excludeArtifact>file-transfer-plugin</excludeArtifact>
+              </excludeArtifacts>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

@@ -128,7 +128,7 @@ Open http://localhost:4200 and sign in as `admin` / `local-development-key`. On 
 
 ```xml
 <dependency>
-  <groupId>io.hulotask</groupId>
+  <groupId>io.github.richardmasse</groupId>
   <artifactId>hulotask-job-spring-boot-starter</artifactId>
   <version>0.3.0</version>
 </dependency>

@@ -53,6 +53,7 @@ services:
       # Plugin jars and their <type>.properties settings. To install plugins from the console, set
       # HULOTASK_PLUGINS_UPLOAD to true (the folder must then be writable by user 10001).
       - ./installed-plugins:/app/plugins
+      - ./hulotask-ssh:/home/hulotask/.ssh
       # Folders read or written by file transfer tasks (writable by user 10001):
       # - ./files:/data/files
       # SSH keys for shell tasks and file transfers:
@@ -70,6 +71,15 @@ services:
     ports:
       - "127.0.0.1:4200:8080"
     depends_on: [backend]
-
+    networks:
+      default:
+      proxy:
+        aliases: [hulotask-front] 
+        
 volumes:
   postgres-data:
+  
+networks:
+  proxy:
+    external: true
+    name: ${HULOTASK_PROXY_NETWORK:-proxy} 
